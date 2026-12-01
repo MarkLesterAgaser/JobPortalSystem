@@ -5,39 +5,153 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in</title>
   <link rel="stylesheet" href="{% static 'jobportal/style.css' %}">
+  <style>
+    .login-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: flex-start;
+      justify-content: center;
+      width: calc(100% - 2rem);
+      max-width: 880px;
+      margin: 10vh auto 2rem;
+    }
+
+    .login-wrap .login-box {
+      flex: 1 1 320px;
+      width: auto;
+      max-width: 380px;
+      margin: 0;
+    }
+
+    .demo-box {
+      flex: 1 1 380px;
+      max-width: 470px;
+      padding: calc(var(--space) * 1.5);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .demo-box h2 {
+      margin: 0 0 0.25rem;
+      font-size: 1.0625rem;
+    }
+
+    .demo-box .demo-note {
+      margin: 0 0 var(--space);
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .demo-head,
+    .demo-box .demo-row {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0.75rem;
+      align-items: center;
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+    }
+
+    .demo-head {
+      padding-top: 0;
+      padding-bottom: 0.4rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .demo-box .demo-row {
+      margin: 0 0 0.35rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .demo-box .demo-row:hover {
+      border-color: var(--ink);
+      background: var(--panel);
+      color: var(--ink);
+    }
+
+    .demo-row .role {
+      font-weight: 600;
+    }
+
+    .demo-row .cred {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+    }
+
+    .demo-foot {
+      margin: var(--space) 0 0;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+  </style>
 </head>
 <body>
-  <div class="login-box">
-    <h1>Job Portal</h1>
-    <p>Log in to continue.</p>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.non_field_errors }}
-      <label for="id_username">Username</label>
-      <input type="text" name="username" id="id_username" autofocus required value="{{ form.username.value|default:'' }}">
-      <label for="id_password">Password</label>
-      <input type="password" name="password" id="id_password" required>
-      <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit">Log in</button>
-    </form>
-    <h2>Role-Based Access Control</h2>
-    <p><b>Admin</b></p>
-    <p>Username: sirAdonis</p>
-    <p>Password: adminAdonis</p>
+  <div class="login-wrap">
 
-    <p><b>Employer</b></p>
-    <p>Username: SMU</p>
-    <p>Password: SMUEmployer</p>
+    <div class="login-box">
+      <h1>Job Portal</h1>
+      <p>Log in to continue.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <label for="id_username">Username</label>
+        <input type="text" name="username" id="id_username" autofocus required value="{{ form.username.value|default:'' }}">
+        <label for="id_password">Password</label>
+        <input type="password" name="password" id="id_password" required>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit">Log in</button>
+      </form>
+    </div>
 
-    <p><b>Applicant</b></p>
-    <p>Username: Applicant1</p>
-    <p>Password: firstApplicant</p>
+    <aside class="demo-box">
+      <h2>Role-Based Access Control</h2>
+      <p class="demo-note">Demo accounts, one for each role. Select a row to fill the login form.</p>
 
-    <p><b>Applicant</b></p>
-    <p>Username: Applicant2</p>
-    <p>Password: secondApplicant</p>
+      <div class="demo-head" aria-hidden="true">
+        <span>Role</span><span>Username</span><span>Password</span>
+      </div>
 
+      <button type="button" class="demo-row" data-user="sirAdonis" data-pass="adminAdonis" title="Fill the login form">
+        <span class="role">Admin</span><span class="cred">sirAdonis</span><span class="cred">adminAdonis</span>
+      </button>
+      <button type="button" class="demo-row" data-user="SMU" data-pass="SMUEmployer" title="Fill the login form">
+        <span class="role">Employer</span><span class="cred">SMU</span><span class="cred">SMUEmployer</span>
+      </button>
+      <button type="button" class="demo-row" data-user="Applicant1" data-pass="firstApplicant" title="Fill the login form">
+        <span class="role">Applicant</span><span class="cred">Applicant1</span><span class="cred">firstApplicant</span>
+      </button>
+      <button type="button" class="demo-row" data-user="Applicant2" data-pass="secondApplicant" title="Fill the login form">
+        <span class="role">Applicant</span><span class="cred">Applicant2</span><span class="cred">secondApplicant</span>
+      </button>
+
+      <p class="demo-foot">Each role sees different pages after login.</p>
+    </aside>
 
   </div>
+
+  <script>
+    document.querySelectorAll('.demo-row').forEach(function (row) {
+      row.addEventListener('click', function () {
+        var password = document.getElementById('id_password');
+        document.getElementById('id_username').value = row.dataset.user;
+        password.value = row.dataset.pass;
+        password.focus();
+      });
+    });
+  </script>
 </body>
 </html>
