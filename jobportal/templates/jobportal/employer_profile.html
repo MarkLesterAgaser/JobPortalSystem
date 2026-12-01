@@ -1,78 +1,75 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}{{ employer.company_name }} Profile{% endblock %}
 {% block content %}
-<h2>{{ employer.company_name }}
-  <span class="badge {{ employer.status }}">{{ employer.get_status_display }}</span>
-</h2>
-
-<div style="display:flex; gap:12px; margin-bottom:20px;">
-  <div style="flex:1; background:#fff; border:1px solid #e8dde2; border-top:3px solid #c2185b; padding:14px; text-align:center;">
-    <div style="font-size:28px; font-weight:bold;">{{ active_jobs|length }}</div>
-    <div>Active jobs</div>
+<div class="page-head">
+  <div>
+    {% if 'employer_list' in can_open %}<a class="crumb" href="{% url 'employer_list' %}">Back to employers</a>{% endif %}
+    <h2>{{ employer.company_name }} <span class="badge {{ employer.status }}">{{ employer.get_status_display }}</span></h2>
   </div>
-  <div style="flex:1; background:#fff; border:1px solid #e8dde2; border-top:3px solid #c2185b; padding:14px; text-align:center;">
-    <div style="font-size:28px; font-weight:bold;">{{ closed_jobs|length }}</div>
-    <div>Closed jobs</div>
-  </div>
-  <div style="flex:1; background:#fff; border:1px solid #e8dde2; border-top:3px solid #c2185b; padding:14px; text-align:center;">
-    <div style="font-size:28px; font-weight:bold;">{{ applicant_count }}</div>
-    <div>Applicants</div>
-  </div>
-  <div style="flex:1; background:#fff; border:1px solid #e8dde2; border-top:3px solid #c2185b; padding:14px; text-align:center;">
-    <div style="font-size:28px; font-weight:bold;">{{ hire_count }}</div>
-    <div>Hires</div>
+  <div class="actions">
+    <a class="btn gray" href="{% url 'employer_job_history' employer.pk %}">Job post history</a>
+    {% if 'jobpost_add' in can_open %}<a class="btn" href="{% url 'jobpost_add' %}?employer={{ employer.pk }}">Add job post</a>{% endif %}
+    {% if 'employer_edit' in can_open %}<a class="btn gray" href="{% url 'employer_edit' employer.pk %}">Edit</a>{% endif %}
   </div>
 </div>
 
-<h3>Company Information</h3>
-<table>
-  <tr><th>Company Type</th><td>{{ employer.company_type }}</td></tr>
-  <tr><th>Address</th><td>{{ employer.address }}</td></tr>
-  <tr><th>Website</th><td>{{ employer.website }}</td></tr>
-  <tr><th>Description</th><td>{{ employer.company_description }}</td></tr>
-</table>
+<div class="stat-grid">
+  <div class="stat-box"><strong>{{ active_jobs|length }}</strong><span>Active jobs</span></div>
+  <div class="stat-box"><strong>{{ closed_jobs|length }}</strong><span>Closed jobs</span></div>
+  <div class="stat-box"><strong>{{ applicant_count }}</strong><span>Applicants</span></div>
+  <div class="stat-box"><strong>{{ hire_count }}</strong><span>Hires</span></div>
+</div>
 
-<h3>Contact Information</h3>
-<table>
-  <tr><th>Contact Person</th><td>{{ employer.contact_person }}</td></tr>
-  <tr><th>Contact Number</th><td>{{ employer.contact_number }}</td></tr>
-  <tr><th>Email</th><td>{{ employer.email }}</td></tr>
-</table>
+<div class="grid-2">
+  <section class="card">
+    <h3>Company information</h3>
+    <dl class="kv">
+      <dt>Type</dt><dd>{{ employer.company_type }}</dd>
+      <dt>Address</dt><dd>{{ employer.address }}</dd>
+      <dt>Website</dt><dd>{{ employer.website|default:"Not stated" }}</dd>
+      <dt>Description</dt><dd>{{ employer.company_description|default:"Not stated" }}</dd>
+    </dl>
+  </section>
 
-<h3>Active Job Posts</h3>
-<table>
-  <tr><th>Title</th><th>Type</th><th>Location</th><th>Deadline</th></tr>
-  {% for job in active_jobs %}
-  <tr>
-    <td>{{ job.title }}</td>
-    <td>{{ job.get_employment_type_display }}</td>
-    <td>{{ job.location }}</td>
-    <td>{{ job.application_deadline }}</td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="4">No active job posts.</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Contact information</h3>
+    <dl class="kv">
+      <dt>Person</dt><dd>{{ employer.contact_person }}</dd>
+      <dt>Number</dt><dd>{{ employer.contact_number }}</dd>
+      <dt>Email</dt><dd>{{ employer.email }}</dd>
+    </dl>
+  </section>
 
-<h3>Closed Job Posts</h3>
-<table>
-  <tr><th>Title</th><th>Status</th><th>Location</th><th>Deadline</th></tr>
-  {% for job in closed_jobs %}
-  <tr>
-    <td>{{ job.title }}</td>
-    <td>{{ job.get_status_display }}</td>
-    <td>{{ job.location }}</td>
-    <td>{{ job.application_deadline }}</td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="4">No closed job posts.</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Active job posts</h3>
+    <table>
+      <tr><th>Title</th><th>Type</th><th>Deadline</th></tr>
+      {% for job in active_jobs %}
+      <tr>
+        <td><a href="{% url 'jobpost_detail' job.pk %}">{{ job.title }}</a><br><span class="muted">{{ job.location }}</span></td>
+        <td>{{ job.get_employment_type_display }}</td>
+        <td>{{ job.application_deadline|date:"M j, Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">No active job posts.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 
-<div style="margin-top:16px; display:flex; gap:8px;">
-  <a class="btn" href="{% url 'employer_edit' employer.pk %}">Edit</a>
-  <a class="btn gray" href="{% url 'employer_list' %}">Back to list</a>
-  <a class="btn" href="{% url 'employer_job_history' employer.pk %}">Job Post History</a>
-  <a class="btn" href="{% url 'jobpost_add' %}?employer={{ employer.pk }}">Add job post</a>
+  <section class="card">
+    <h3>Closed job posts</h3>
+    <table>
+      <tr><th>Title</th><th>Status</th><th>Deadline</th></tr>
+      {% for job in closed_jobs %}
+      <tr>
+        <td><a href="{% url 'jobpost_detail' job.pk %}">{{ job.title }}</a><br><span class="muted">{{ job.location }}</span></td>
+        <td>{{ job.get_status_display }}</td>
+        <td>{{ job.application_deadline|date:"M j, Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">No closed job posts.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 </div>
 {% endblock %}

@@ -2,23 +2,23 @@
 <form method="post" action="{% url 'jobpost_publish' j.pk %}" class="inline">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.path }}">
-  <button type="submit" class="link-btn">Publish</button>
+  <button type="submit" class="{% if as_btn %}btn{% else %}link-btn{% endif %}">Publish</button>
 </form>
 {% elif j.status == 'published' %}
 <form method="post" action="{% url 'jobpost_close' j.pk %}" class="inline">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.path }}">
-  <button type="submit" class="link-btn">Close</button>
+  <button type="submit" class="{% if as_btn %}btn gray{% else %}link-btn{% endif %}">Close</button>
 </form>
 <form method="post" action="{% url 'jobpost_fill' j.pk %}" class="inline">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.path }}">
-  <button type="submit" class="link-btn">Mark filled</button>
+  <button type="submit" class="{% if as_btn %}btn gray{% else %}link-btn{% endif %}">Mark filled</button>
 </form>
 {% elif j.status == 'closed' %}
 <form method="post" action="{% url 'jobpost_reopen' j.pk %}" class="inline">
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.path }}">
-  <button type="submit" class="link-btn">Reopen</button>
+  <button type="submit" class="{% if as_btn %}btn gray{% else %}link-btn{% endif %}">Reopen</button>
 </form>
 {% endif %}

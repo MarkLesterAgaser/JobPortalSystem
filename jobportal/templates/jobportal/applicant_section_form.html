@@ -1,18 +1,16 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<h2>{{ title }}</h2>
-<p>{{ applicant.first_name }} {{ applicant.last_name }}</p>
-<form method="post">
+{% url 'applicant_profile' applicant.pk as cancel_url %}
+<div class="page-head">
+  <div>
+    <a class="crumb" href="{{ cancel_url }}">Back to profile</a>
+    <h2>{{ title }}</h2>
+    <p class="sub">{{ applicant.first_name }} {{ applicant.last_name }}</p>
+  </div>
+</div>
+<form method="post" class="form">
   {% csrf_token %}
-  {% for field in form %}
-    <div class="field">
-      {{ field.label_tag }}
-      {{ field }}
-      {% if field.errors %}<div class="error">{{ field.errors }}</div>{% endif %}
-    </div>
-  {% endfor %}
-  <button class="btn" type="submit">Save</button>
-  <a class="btn gray" href="{% url 'applicant_profile' applicant.pk %}">Cancel</a>
+  {% include 'jobportal/_form.html' with submit='Save' cancel=cancel_url %}
 </form>
 {% endblock %}

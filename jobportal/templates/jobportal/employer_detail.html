@@ -1,28 +1,46 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}{{ employer.company_name }}{% endblock %}
 {% block content %}
-<h2>{{ employer.company_name }}
-  <span class="badge {{ employer.status }}">{{ employer.get_status_display }}</span>
-</h2>
+<div class="page-head">
+  <div>
+    {% if 'employer_list' in can_open %}<a class="crumb" href="{% url 'employer_list' %}">Back to employers</a>{% endif %}
+    <h2>{{ employer.company_name }} <span class="badge {{ employer.status }}">{{ employer.get_status_display }}</span></h2>
+  </div>
+  <div class="actions">
+    <a class="btn gray" href="{% url 'employer_profile' employer.pk %}">Profile</a>
+    {% if 'employer_toggle' in can_open %}
+    <form method="post" action="{% url 'employer_toggle' employer.pk %}">
+      {% csrf_token %}
+      <button class="btn gray" type="submit">{% if employer.status == 'active' %}Deactivate{% else %}Activate{% endif %}</button>
+    </form>
+    {% endif %}
+    {% if 'employer_edit' in can_open %}<a class="btn" href="{% url 'employer_edit' employer.pk %}">Edit</a>{% endif %}
+  </div>
+</div>
 
-<table>
-  <tr><th>Company Type</th><td>{{ employer.company_type }}</td></tr>
-  <tr><th>Contact Person</th><td>{{ employer.contact_person }}</td></tr>
-  <tr><th>Contact Number</th><td>{{ employer.contact_number }}</td></tr>
-  <tr><th>Email</th><td>{{ employer.email }}</td></tr>
-  <tr><th>Address</th><td>{{ employer.address }}</td></tr>
-  <tr><th>Website</th><td>{{ employer.website }}</td></tr>
-  <tr><th>Description</th><td>{{ employer.company_description }}</td></tr>
-</table>
+<div class="grid-2">
+  <section class="card">
+    <h3>Company</h3>
+    <dl class="kv">
+      <dt>Type</dt><dd>{{ employer.company_type }}</dd>
+      <dt>Address</dt><dd>{{ employer.address }}</dd>
+      <dt>Website</dt>
+      <dd>{% if employer.website %}<a href="{{ employer.website }}" target="_blank" rel="noopener">{{ employer.website }}</a>{% else %}<span class="muted">Not stated</span>{% endif %}</dd>
+    </dl>
+  </section>
 
-<div style="margin-top:16px; display:flex; gap:8px;">
-  <a class="btn" href="{% url 'employer_edit' employer.pk %}">Edit</a>
-  <form method="post" action="{% url 'employer_toggle' employer.pk %}">
-    {% csrf_token %}
-    <button class="btn gray" type="submit">
-      {% if employer.status == 'active' %}Deactivate{% else %}Activate{% endif %}
-    </button>
-  </form>
-  <a class="btn gray" href="{% url 'employer_list' %}">Back to list</a>
+  <section class="card">
+    <h3>Contact</h3>
+    <dl class="kv">
+      <dt>Person</dt><dd>{{ employer.contact_person }}</dd>
+      <dt>Number</dt><dd>{{ employer.contact_number }}</dd>
+      <dt>Email</dt><dd>{{ employer.email }}</dd>
+    </dl>
+  </section>
+
+  <section class="card wide">
+    <h3>Description</h3>
+    {% if employer.company_description %}<p>{{ employer.company_description|linebreaksbr }}</p>{% else %}<p class="muted">No description</p>{% endif %}
+  </section>
 </div>
 {% endblock %}

@@ -1,0 +1,7 @@
+<section class="card">
+  <div class="card-head">
+    <h3>{{ title }}</h3>
+    {% if edit_url and edit_name in can_open %}<a href="{{ edit_url }}">Edit</a>{% endif %}
+  </div>
+  {% if text %}<p>{{ text|linebreaksbr }}</p>{% else %}<p class="muted">Not added yet</p>{% endif %}
+</section>

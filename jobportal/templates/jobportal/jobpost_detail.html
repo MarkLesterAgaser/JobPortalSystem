@@ -1,58 +1,67 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}{{ job.title }}{% endblock %}
 {% block content %}
-<h2>{{ job.title }}</h2>
-<p>
-  <span class="badge {% if job.status == 'published' %}active{% else %}inactive{% endif %}">
-    {{ job.get_status_display }}
-  </span>
-</p>
+<div class="page-head">
+  <div>
+    {% if 'jobpost_list' in can_open %}<a class="crumb" href="{% url 'jobpost_list' %}">Back to job posts</a>{% else %}<a class="crumb" href="{% url 'job_search' %}">Back to browse jobs</a>{% endif %}
+    <h2>{{ job.title }} <span class="badge {% if job.status == 'published' %}active{% else %}inactive{% endif %}">{{ job.get_status_display }}</span></h2>
+    <p class="sub">{{ job.employer.company_name }} in {{ job.location }}</p>
+  </div>
+  <div class="actions">
+    {% if 'jobpost_edit' in can_open %}<a class="btn gray" href="{% url 'jobpost_edit' job.pk %}">Edit</a>{% endif %}
+    {% if 'jobpost_requirements' in can_open %}<a class="btn gray" href="{% url 'jobpost_requirements' job.pk %}">Requirements</a>{% endif %}
+    {% if 'candidate_selection' in can_open %}<a class="btn gray" href="{% url 'candidate_selection' job.pk %}">Candidates</a>{% endif %}
+    {% if 'jobpost_publish' in can_open %}{% include 'jobportal/jobpost_status_buttons.html' with j=job as_btn=True %}{% endif %}
+    {% if job.status == 'published' and 'job_apply' in can_open %}<a class="btn" href="{% url 'job_apply' job.pk %}">Apply</a>{% endif %}
+  </div>
+</div>
 
-<p>
-  {% if 'jobpost_list' in can_open %}<a class="btn gray" href="{% url 'jobpost_list' %}">Back to job posts</a>{% endif %}
-  {% if 'jobpost_edit' in can_open %}<a class="btn" href="{% url 'jobpost_edit' job.pk %}">Edit</a>{% endif %}
-  {% if 'jobpost_requirements' in can_open %}<a class="btn" href="{% url 'jobpost_requirements' job.pk %}">Requirements</a>{% endif %}
-  {% if job.status == 'published' and 'job_apply' in can_open %}<a class="btn" href="{% url 'job_apply' job.pk %}">Apply</a>{% endif %}
-  {% if 'candidate_selection' in can_open %}<a class="btn" href="{% url 'candidate_selection' job.pk %}">Candidates</a>{% endif %}
-  {% if 'jobpost_publish' in can_open %}{% include 'jobportal/jobpost_status_buttons.html' with j=job %}{% endif %}
-</p>
+<div class="grid-2">
+  <section class="card">
+    <h3>Details</h3>
+    <dl class="kv">
+      <dt>Employer</dt>
+      <dd>{% if 'employer_detail' in can_open %}<a href="{% url 'employer_detail' job.employer.pk %}">{{ job.employer.company_name }}</a>{% else %}{{ job.employer.company_name }}{% endif %}</dd>
+      <dt>Category</dt><dd>{{ job.category.name|default:"None" }}</dd>
+      <dt>Employment type</dt><dd>{{ job.get_employment_type_display }}</dd>
+      <dt>Location</dt><dd>{{ job.location }}</dd>
+      <dt>Salary</dt>
+      <dd>
+        {% if job.salary_min or job.salary_max %}
+        PHP {{ job.salary_min|default_if_none:"0"|floatformat:0 }} to {{ job.salary_max|default_if_none:"open"|floatformat:0 }}
+        {% else %}Not stated{% endif %}
+      </dd>
+      <dt>Vacancies</dt><dd>{{ job.vacancies }}</dd>
+      <dt>Experience</dt><dd>{{ job.required_experience|default:"Not stated" }}</dd>
+      <dt>Education</dt><dd>{{ job.education_requirement|default:"Not stated" }}</dd>
+      <dt>Deadline</dt><dd>{{ job.application_deadline|date:"M j, Y" }}</dd>
+      <dt>Posted</dt><dd>{{ job.created_at|date:"M j, Y" }}</dd>
+      {% if 'application_list' in can_open %}
+      <dt>Applicants</dt><dd><a href="{% url 'application_list' %}?job={{ job.pk }}">{{ applicant_total }}</a></dd>
+      {% endif %}
+    </dl>
+  </section>
 
-<table>
-  <tr><th>Employer</th><td>{% if 'employer_detail' not in can_open %}{{ job.employer.company_name }}{% else %}<a href="{% url 'employer_detail' job.employer.pk %}">{{ job.employer.company_name }}</a>{% endif %}</td></tr>
-  <tr><th>Category</th><td>{{ job.category.name|default:"None" }}</td></tr>
-  <tr><th>Employment type</th><td>{{ job.get_employment_type_display }}</td></tr>
-  <tr><th>Location</th><td>{{ job.location }}</td></tr>
-  <tr>
-    <th>Salary</th>
-    <td>
-      {% if job.salary_min or job.salary_max %}
-      PHP {{ job.salary_min|default_if_none:"0"|floatformat:0 }} to {{ job.salary_max|default_if_none:"open"|floatformat:0 }}
-      {% else %}Not stated{% endif %}
-    </td>
-  </tr>
-  <tr><th>Vacancies</th><td>{{ job.vacancies }}</td></tr>
-  <tr><th>Required experience</th><td>{{ job.required_experience|default:"Not stated" }}</td></tr>
-  <tr><th>Education</th><td>{{ job.education_requirement|default:"Not stated" }}</td></tr>
-  <tr><th>Application deadline</th><td>{{ job.application_deadline }}</td></tr>
-  <tr><th>Posted</th><td>{{ job.created_at|date:"F j, Y" }}</td></tr>
-  {% if 'application_list' in can_open %}
-  <tr><th>Applicants</th><td><a href="{% url 'application_list' %}?job={{ job.pk }}">{{ applicant_total }}</a></td></tr>
-  {% endif %}
-</table>
+  <div class="stack">
+    <section class="card">
+      <h3>Description and responsibilities</h3>
+      <p>{{ job.description|linebreaksbr }}</p>
+    </section>
 
-<h3>Description and responsibilities</h3>
-<p>{{ job.description|linebreaksbr }}</p>
-
-<h3>Requirements</h3>
-{% for r in requirements %}
-<ul>
-  {% if r.education_qualification %}<li>Education: {{ r.education_qualification }}</li>{% endif %}
-  {% if r.skills %}<li>Skills: {{ r.skills|linebreaksbr }}</li>{% endif %}
-  {% if r.work_experience %}<li>Experience: {{ r.work_experience }}</li>{% endif %}
-  {% if r.certifications %}<li>Certifications: {{ r.certifications }}</li>{% endif %}
-  {% if r.other_qualifications %}<li>Other: {{ r.other_qualifications|linebreaksbr }}</li>{% endif %}
-</ul>
-{% empty %}
-<p>No requirements added yet.</p>
-{% endfor %}
+    <section class="card">
+      <h3>Requirements</h3>
+      {% for r in requirements %}
+      <ul>
+        {% if r.education_qualification %}<li>Education: {{ r.education_qualification }}</li>{% endif %}
+        {% if r.skills %}<li>Skills: {{ r.skills|linebreaksbr }}</li>{% endif %}
+        {% if r.work_experience %}<li>Experience: {{ r.work_experience }}</li>{% endif %}
+        {% if r.certifications %}<li>Certifications: {{ r.certifications }}</li>{% endif %}
+        {% if r.other_qualifications %}<li>Other: {{ r.other_qualifications|linebreaksbr }}</li>{% endif %}
+      </ul>
+      {% empty %}
+      <p class="muted">No requirements added yet.</p>
+      {% endfor %}
+    </section>
+  </div>
+</div>
 {% endblock %}

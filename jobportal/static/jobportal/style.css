@@ -1,7 +1,7 @@
 /*
-  Job Portal stylesheet.
+  Job Portal stylesheet, version 2.
   Minimal black and white design, based on Registration.css.
-  Save this file as jobportal/static/jobportal/style.css
+  Save as jobportal/static/jobportal/style.css
 */
 
 :root {
@@ -29,7 +29,7 @@ body {
 }
 
 
-/* Layout: sidebar on the left, page on the right */
+/* Layout. Sidebar on the left, page on the right. */
 
 .shell {
     display: flex;
@@ -38,19 +38,21 @@ body {
 
 .side {
     flex-shrink: 0;
-    width: 220px;
+    width: 208px;
     height: 100vh;
     position: sticky;
     top: 0;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
-    padding: calc(var(--space) * 1.5) var(--space);
+    padding: calc(var(--space) * 1.25) 0.75rem;
     background: var(--panel);
     border-right: 1px solid var(--line);
 }
 
 .brand {
     display: block;
-    margin: 0 0 calc(var(--space) * 1.5);
+    margin: 0 0.5rem calc(var(--space) * 1.25);
     color: var(--ink);
     font-size: 1.25rem;
     font-weight: 600;
@@ -60,7 +62,7 @@ body {
 .side nav a {
     display: block;
     margin: 0 0 2px;
-    padding: 0.5rem 0.75rem;
+    padding: 0.45rem 0.75rem;
     border-radius: var(--radius);
     color: var(--muted);
     font-size: 0.9375rem;
@@ -80,8 +82,8 @@ body {
 }
 
 .sidebar-user {
-    margin-top: calc(var(--space) * 1.5);
-    padding-top: var(--space);
+    margin-top: auto;
+    padding: var(--space) 0.5rem 0;
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 0.875rem;
@@ -105,7 +107,7 @@ body {
 main {
     flex: 1;
     min-width: 0;
-    padding: calc(var(--space) * 2);
+    padding: calc(var(--space) * 1.75) calc(var(--space) * 2);
 }
 
 
@@ -120,8 +122,8 @@ h2 {
 }
 
 h3 {
-    margin: calc(var(--space) * 2) 0 0.75rem;
-    font-size: 1.125rem;
+    margin: calc(var(--space) * 1.75) 0 0.75rem;
+    font-size: 1.0625rem;
     font-weight: 600;
 }
 
@@ -139,7 +141,8 @@ a {
     color: var(--ink);
 }
 
-small {
+small,
+.muted {
     color: var(--muted);
 }
 
@@ -149,8 +152,151 @@ ol {
     padding-left: 1.25rem;
 }
 
-.summary {
-    font-weight: 600;
+
+/* Page header. Title on the left, actions on the right. */
+
+.crumb {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+
+.crumb:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: calc(var(--space) * 1.25);
+}
+
+.page-head h2 {
+    margin: 0;
+}
+
+.page-head .sub {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.actions form,
+.actions form.inline {
+    display: inline;
+    margin: 0;
+}
+
+.actions .btn,
+.actions button {
+    margin: 0;
+}
+
+
+/* Cards and two column pages */
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space);
+    align-items: start;
+    margin-bottom: var(--space);
+}
+
+.stack {
+    display: grid;
+    gap: var(--space);
+}
+
+.card {
+    padding: var(--space) calc(var(--space) * 1.25);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+}
+
+.card.wide {
+    grid-column: 1 / -1;
+}
+
+.card h3,
+.card-head h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+}
+
+.card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space);
+    margin-bottom: 0.75rem;
+}
+
+.card-head h3 {
+    margin: 0;
+}
+
+.card-head a {
+    font-size: 0.875rem;
+}
+
+.card > :last-child {
+    margin-bottom: 0;
+}
+
+.card ul {
+    margin-bottom: 0.5rem;
+}
+
+.kv {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.45rem 1.5rem;
+    margin: 0;
+}
+
+.kv dt {
+    padding-top: 0.1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.kv dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.kv + ul,
+.kv + p {
+    margin-top: 0.75rem;
+}
+
+.meter {
+    height: 6px;
+    margin: 0.5rem 0;
+    border-radius: 3px;
+    background: #eee;
+    overflow: hidden;
+}
+
+.meter span {
+    display: block;
+    height: 100%;
+    background: var(--ink);
 }
 
 
@@ -171,6 +317,7 @@ td {
     border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
+    overflow-wrap: break-word;
 }
 
 th {
@@ -187,6 +334,27 @@ tr:hover td {
     background: var(--panel);
 }
 
+.card table {
+    margin: 0;
+    border: 0;
+    font-size: 0.875rem;
+}
+
+.card th {
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+.card th,
+.card td {
+    padding: 0.45rem 0.75rem 0.45rem 0;
+}
+
+.card tr:hover td {
+    background: transparent;
+}
+
 
 /* Buttons and links that act like buttons */
 
@@ -194,7 +362,7 @@ tr:hover td {
 button:not(.link-btn) {
     display: inline-block;
     margin-bottom: 0.25rem;
-    padding: 0.55rem 0.9rem;
+    padding: 0.5rem 0.9rem;
     border: 1px solid var(--ink);
     border-radius: var(--radius);
     background: var(--ink);
@@ -306,48 +474,89 @@ a:focus-visible {
     min-width: 180px;
 }
 
+.bar .btn,
+.bar button {
+    margin: 0;
+}
 
-/* Add and edit forms. A form that holds fields becomes a bordered panel. */
 
-main form:not(.bar):not(.inline):has(:is(textarea, select, input:not([type=hidden]):not([type=submit]))) {
-    max-width: 640px;
+/* Add and edit forms. Two columns. Long text fields use the full width. */
+
+.form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space);
+    max-width: 780px;
     padding: calc(var(--space) * 1.5);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--panel);
+}
+
+.form > .errorlist {
+    flex: 0 0 100%;
+    margin: 0 0 var(--space);
+}
+
+.form .field {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-width: 220px;
+    margin-bottom: var(--space);
+}
+
+.form .field.wide {
+    flex-basis: 100%;
+}
+
+.form .field label {
+    display: block;
+    margin-bottom: 0.25rem;
     color: var(--muted);
     font-size: 0.875rem;
 }
 
-main form:not(.bar):not(.inline) label {
-    display: block;
-}
-
-main form:not(.bar):not(.inline) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), select, textarea) {
+.form .field input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.form .field select,
+.form .field textarea {
     display: block;
     width: 100%;
-    margin: 0.25rem 0 0;
 }
 
-main form:not(.bar):not(.inline) :is(input[type=checkbox], input[type=radio]) {
-    margin: 0 0.4rem 0 0;
+.form .field input[type=file] {
+    font-size: 0.875rem;
 }
 
-main form:not(.bar):not(.inline) br {
-    display: none;
-}
-
-main form:not(.bar):not(.inline) small {
+.form .field small {
     display: block;
     margin-top: 0.25rem;
 }
 
-main form:not(.bar):not(.inline) small ul {
+.form .field small ul {
     margin: 0.25rem 0 0;
 }
 
-.field {
-    margin-bottom: var(--space);
+.form .field.check label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.9375rem;
+}
+
+.form .field.has-error input,
+.form .field.has-error select,
+.form .field.has-error textarea {
+    border-color: var(--error);
+}
+
+.form .actions {
+    flex: 0 0 100%;
+    padding-top: 0.25rem;
+}
+
+.form-note {
+    max-width: 780px;
 }
 
 
@@ -365,13 +574,6 @@ main form:not(.bar):not(.inline) small ul {
 .msg.error {
     border-left-color: var(--error);
     color: var(--error);
-    font-size: 1rem;
-}
-
-.error {
-    margin-top: 0.25rem;
-    color: var(--error);
-    font-size: 0.875rem;
 }
 
 .errorlist {
@@ -406,18 +608,18 @@ main form:not(.bar):not(.inline) small ul {
 }
 
 
-/* Number boxes on the dashboard and the employer profile */
+/* Number boxes */
 
 .stat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: var(--space);
-    margin: 0 0 calc(var(--space) * 2);
+    margin: 0 0 calc(var(--space) * 1.5);
 }
 
 .stat-box {
     display: block;
-    padding: var(--space);
+    padding: 0.9rem var(--space);
     border: 1px solid var(--line);
     border-top: 3px solid var(--ink);
     border-radius: var(--radius);
@@ -441,6 +643,14 @@ a.stat-box[href]:hover {
 .stat-box span {
     color: var(--muted);
     font-size: 0.875rem;
+}
+
+td.barcell {
+    width: 45%;
+}
+
+.after-form {
+    margin-top: var(--space);
 }
 
 .bar-fill {
@@ -487,6 +697,10 @@ a.stat-box[href]:hover {
     margin-top: calc(var(--space) * 1.25);
 }
 
+.login-box .error {
+    color: var(--error);
+}
+
 
 /* Small hover change on buttons, off when the person prefers less motion */
 
@@ -499,7 +713,13 @@ a.stat-box[href]:hover {
 }
 
 
-/* Phones and narrow windows */
+/* Narrow windows */
+
+@media (max-width: 960px) {
+    .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 
 @media (max-width: 800px) {
     .shell {
@@ -516,7 +736,7 @@ a.stat-box[href]:hover {
     }
 
     .brand {
-        margin-bottom: 0.5rem;
+        margin: 0 0 0.5rem;
     }
 
     .side nav {
@@ -529,6 +749,10 @@ a.stat-box[href]:hover {
         margin: 0;
     }
 
+    .sidebar-user {
+        margin-top: var(--space);
+    }
+
     main {
         padding: var(--space);
     }
@@ -536,5 +760,14 @@ a.stat-box[href]:hover {
     table {
         display: block;
         overflow-x: auto;
+    }
+
+    .kv {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.1rem;
+    }
+
+    .kv dd {
+        margin-bottom: 0.5rem;
     }
 }

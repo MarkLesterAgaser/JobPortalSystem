@@ -1,107 +1,121 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}{{ application.application_number }}{% endblock %}
 {% block content %}
-<h2>Application {{ application.application_number }}</h2>
+<div class="page-head">
+  <div>
+    <a class="crumb" href="{% url 'application_list' %}">Back to applications</a>
+    <h2>Application {{ application.application_number }}
+      <span class="badge {% if application.status == 'shortlisted' or application.status == 'interview' or application.status == 'hired' %}active{% else %}inactive{% endif %}">{{ application.get_status_display }}</span>
+    </h2>
+    <p class="sub">{{ applicant.first_name }} {{ applicant.last_name }} for {{ application.job_post.title }} at {{ application.job_post.employer.company_name }}</p>
+  </div>
+  <div class="actions">
+    {% if application.status == 'submitted' %}
+    <form method="post" action="{% url 'application_review_start' application.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn">Start review</button>
+    </form>
+    {% endif %}
+    {% if application.status == 'under_review' %}
+    <a class="btn gray" href="{% url 'screening_review' application.pk %}">Screen application</a>
+    <a class="btn gray" href="{% url 'screening_score' application.pk %}">Enter scores</a>
+    <form method="post" action="{% url 'application_shortlist' application.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn">Shortlist</button>
+    </form>
+    <form method="post" action="{% url 'application_reject' application.pk %}" onsubmit="return confirm('Reject this application?');">
+      {% csrf_token %}
+      <button type="submit" class="btn gray">Reject</button>
+    </form>
+    {% endif %}
+    {% if can_schedule %}<a class="btn" href="{% url 'interview_schedule' application.pk %}">Schedule interview</a>{% endif %}
+    {% if application.status == 'interview' and 'candidate_selection' in can_open %}<a class="btn" href="{% url 'candidate_selection' application.job_post.pk %}">Select candidate</a>{% endif %}
+  </div>
+</div>
 
-<p>
-  <a class="btn gray" href="{% url 'application_list' %}">Back to applications</a>
-  {% if can_schedule %}<a class="btn" href="{% url 'interview_schedule' application.pk %}">Schedule interview</a>{% endif %}
-  {% if application.status == 'submitted' %}
-  <form method="post" action="{% url 'application_review_start' application.pk %}" class="inline">
-    {% csrf_token %}
-    <button type="submit" class="btn">Start review</button>
-  </form>
-  {% endif %}
-  {% if application.status == 'under_review' %}<a class="btn" href="{% url 'screening_review' application.pk %}">Screen application</a>{% endif %}
-  {% if application.status == 'under_review' %}<a class="btn" href="{% url 'screening_score' application.pk %}">Enter scores</a>{% endif %}
-  {% if application.status == 'under_review' %}
-  <form method="post" action="{% url 'application_shortlist' application.pk %}" class="inline">
-    {% csrf_token %}
-    <button type="submit" class="btn">Shortlist</button>
-  </form>
-  <form method="post" action="{% url 'application_reject' application.pk %}" class="inline" onsubmit="return confirm('Reject this application?');">
-    {% csrf_token %}
-    <button type="submit" class="btn gray">Reject</button>
-  </form>
-  {% endif %}
-</p>
+<div class="grid-2">
+  <section class="card">
+    <h3>Applicant</h3>
+    <dl class="kv">
+      <dt>Name</dt>
+      <dd><a href="{% url 'applicant_profile' applicant.pk %}">{{ applicant.first_name }} {{ applicant.last_name }}</a> ({{ applicant.applicant_number }})</dd>
+      <dt>Contact</dt><dd>{{ applicant.contact_number }}</dd>
+      <dt>Email</dt><dd>{{ applicant.email }}</dd>
+      <dt>Resume</dt>
+      <dd>{% if profile.resume %}<a href="{{ profile.resume.url }}" target="_blank">View resume</a>{% else %}No resume{% endif %}</dd>
+      <dt>Documents</dt>
+      <dd>
+        {% for d in documents %}
+        <a href="{{ d.document.url }}" target="_blank">{{ d.document.name|cut:"application_documents/" }}</a>{% if not forloop.last %}<br>{% endif %}
+        {% empty %}None{% endfor %}
+      </dd>
+    </dl>
+  </section>
 
-<table>
-  <tr><th>Applicant</th><td><a href="{% url 'applicant_profile' applicant.pk %}">{{ applicant.first_name }} {{ applicant.last_name }}</a> ({{ applicant.applicant_number }})</td></tr>
-  <tr><th>Contact number</th><td>{{ applicant.contact_number }}</td></tr>
-  <tr><th>Email</th><td>{{ applicant.email }}</td></tr>
-  <tr><th>Job</th><td><a href="{% url 'jobpost_detail' application.job_post.pk %}">{{ application.job_post.title }}</a></td></tr>
-  <tr><th>Employer</th><td>{{ application.job_post.employer.company_name }}</td></tr>
-  <tr><th>Applied</th><td>{{ application.application_date|date:"F j, Y g:i A" }}</td></tr>
-  <tr>
-    <th>Status</th>
-    <td>
-      <span class="badge {% if application.status == 'shortlisted' or application.status == 'interview' or application.status == 'hired' %}active{% else %}inactive{% endif %}">
-        {{ application.get_status_display }}
-      </span>
-    </td>
-  </tr>
-  <tr>
-    <th>Resume</th>
-    <td>{% if profile.resume %}<a href="{{ profile.resume.url }}" target="_blank">View resume</a>{% else %}No resume{% endif %}</td>
-  </tr>
-  <tr>
-    <th>Supporting documents</th>
-    <td>
-      {% for d in documents %}
-      <a href="{{ d.document.url }}" target="_blank">{{ d.document.name|cut:"application_documents/" }}</a>{% if not forloop.last %}<br>{% endif %}
-      {% empty %}None{% endfor %}
-    </td>
-  </tr>
-</table>
+  <section class="card">
+    <h3>Application</h3>
+    <dl class="kv">
+      <dt>Job</dt><dd><a href="{% url 'jobpost_detail' application.job_post.pk %}">{{ application.job_post.title }}</a></dd>
+      <dt>Employer</dt><dd>{{ application.job_post.employer.company_name }}</dd>
+      <dt>Applied</dt><dd>{{ application.application_date|date:"M j, Y g:i A" }}</dd>
+      <dt>Status</dt><dd>{{ application.get_status_display }}</dd>
+    </dl>
+  </section>
 
-<h3>Cover letter</h3>
-<p>{{ application.cover_letter|default:"None"|linebreaksbr }}</p>
+  <section class="card">
+    <h3>Screening</h3>
+    {% if screening %}
+    <dl class="kv">
+      <dt>Status</dt><dd>{{ screening.get_status_display }}</dd>
+      <dt>Education</dt><dd>{{ screening.education_score }} of 20</dd>
+      <dt>Experience</dt><dd>{{ screening.experience_score }} of 30</dd>
+      <dt>Skills</dt><dd>{{ screening.skills_score }} of 30</dd>
+      <dt>Certifications</dt><dd>{{ screening.certifications_score }} of 10</dd>
+      <dt>Resume and profile</dt><dd>{{ screening.resume_score }} of 10</dd>
+      <dt>Total</dt><dd><strong>{{ screening.total_score }} of 100</strong></dd>
+      <dt>Remarks</dt><dd>{{ screening.remarks|default:"None yet"|linebreaksbr }}</dd>
+    </dl>
+    {% else %}
+    <p class="muted">Not screened yet.</p>
+    {% endif %}
+  </section>
 
-<h3>Screening</h3>
-{% if screening %}
-<table>
-  <tr><th>Screening status</th><td>{{ screening.get_status_display }}</td></tr>
-  <tr><th>Remarks</th><td>{{ screening.remarks|default:"None yet"|linebreaksbr }}</td></tr>
-  <tr><th>Education score</th><td>{{ screening.education_score }} of 20</td></tr>
-  <tr><th>Experience score</th><td>{{ screening.experience_score }} of 30</td></tr>
-  <tr><th>Skills score</th><td>{{ screening.skills_score }} of 30</td></tr>
-  <tr><th>Certifications score</th><td>{{ screening.certifications_score }} of 10</td></tr>
-  <tr><th>Resume and profile score</th><td>{{ screening.resume_score }} of 10</td></tr>
-  <tr><th>Total score</th><td>{{ screening.total_score }} of 100</td></tr>
-</table>
-{% else %}
-<p>Not screened yet.</p>
-{% endif %}
+  <section class="card">
+    <h3>Interviews</h3>
+    <table>
+      <tr><th>When</th><th>Interviewer</th><th>Status</th><th>Evaluation</th></tr>
+      {% for i in interviews %}
+      <tr>
+        <td>{{ i.interview_date|date:"M j, Y" }}<br>{{ i.interview_time|time:"g:i A" }}</td>
+        <td>{{ i.interviewer }}{% if i.location %}<br><span class="muted">{{ i.location }}</span>{% endif %}</td>
+        <td>{{ i.get_status_display }}</td>
+        <td>{% if i.evaluation %}{{ i.evaluation.total_score }} of 60{% else %}Not evaluated{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No interviews yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 
-<h3>Interviews</h3>
-<table>
-  <tr><th>Date</th><th>Time</th><th>Interviewer</th><th>Location</th><th>Status</th><th>Evaluation</th></tr>
-  {% for i in interviews %}
-  <tr>
-    <td>{{ i.interview_date|date:"M j, Y" }}</td>
-    <td>{{ i.interview_time|time:"g:i A" }}</td>
-    <td>{{ i.interviewer }}</td>
-    <td>{{ i.location }}</td>
-    <td>{{ i.get_status_display }}</td>
-    <td>{% if i.evaluation %}{{ i.evaluation.total_score }} of 60{% else %}Not evaluated{% endif %}</td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="6">No interviews yet.</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Cover letter</h3>
+    {% if application.cover_letter %}<p>{{ application.cover_letter|linebreaksbr }}</p>{% else %}<p class="muted">None</p>{% endif %}
+  </section>
 
-<h3>Hiring</h3>
-{% if hiring %}
-<table>
-  <tr><th>Position</th><td>{{ hiring.position }}</td></tr>
-  <tr><th>Salary</th><td>PHP {{ hiring.salary|floatformat:2 }}</td></tr>
-  <tr><th>Hired on</th><td>{{ hiring.hiring_date|date:"F j, Y" }}</td></tr>
-  <tr><th>Start date</th><td>{{ hiring.start_date|date:"F j, Y" }}</td></tr>
-  <tr><th>Status</th><td>{{ hiring.get_status_display }}</td></tr>
-  <tr><th>Remarks</th><td>{{ hiring.remarks|default:"None"|linebreaksbr }}</td></tr>
-</table>
-{% else %}
-<p>Not hired.</p>
-{% endif %}
+  <section class="card">
+    <h3>Hiring</h3>
+    {% if hiring %}
+    <dl class="kv">
+      <dt>Position</dt><dd>{{ hiring.position }}</dd>
+      <dt>Salary</dt><dd>PHP {{ hiring.salary|floatformat:2 }}</dd>
+      <dt>Hired on</dt><dd>{{ hiring.hiring_date|date:"M j, Y" }}</dd>
+      <dt>Start date</dt><dd>{{ hiring.start_date|date:"M j, Y" }}</dd>
+      <dt>Status</dt><dd>{{ hiring.get_status_display }}</dd>
+      <dt>Remarks</dt><dd>{{ hiring.remarks|default:"None"|linebreaksbr }}</dd>
+    </dl>
+    {% else %}
+    <p class="muted">Not hired.</p>
+    {% endif %}
+  </section>
+</div>
 {% endblock %}

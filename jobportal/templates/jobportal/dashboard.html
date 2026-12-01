@@ -1,14 +1,7 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<style>
-  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
-  .stat-box { display: block; background: #fff; border: 1px solid #eee; border-top: 4px solid #c2185b; border-radius: 6px; padding: 14px; text-decoration: none; color: inherit; }
-  .stat-box strong { display: block; font-size: 28px; color: #9c1349; }
-  .stat-box span { font-size: 13px; }
-</style>
-
-<h2>Dashboard</h2>
+<div class="page-head"><h2>Dashboard</h2></div>
 
 <div class="stat-grid">
   <a class="stat-box" {% if 'employer_list' in can_open %}href="{% url 'employer_list' %}"{% endif %}><strong>{{ employer_total }}</strong><span>Active employers</span></a>
@@ -21,102 +14,114 @@
   <a class="stat-box" {% if 'notification_list' in can_open %}href="{% url 'notification_list' %}?status=unread"{% endif %}><strong>{{ unread_total }}</strong><span>Unread notifications</span></a>
 </div>
 
-<h3>Recent job posts</h3>
-<table>
-  <tr><th>Job</th><th>Employer</th><th>Status</th><th>Deadline</th><th>Applicants</th></tr>
-  {% for j in recent_jobs %}
-  <tr>
-    <td><a href="{% url 'jobpost_detail' j.pk %}">{{ j.title }}</a></td>
-    <td>{{ j.employer.company_name }}</td>
-    <td>{{ j.get_status_display }}</td>
-    <td>{{ j.application_deadline|date:"M j, Y" }}</td>
-    <td>{{ j.job_applicants }}</td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="5">No job posts yet.</td></tr>
-  {% endfor %}
-</table>
+<div class="grid-2">
+  <section class="card">
+    <h3>Recent applications</h3>
+    <table>
+      <tr><th>Number</th><th>Applicant</th><th>Job</th><th>Status</th></tr>
+      {% for a in recent_applications %}
+      <tr>
+        <td>{% if 'application_detail' in can_open %}<a href="{% url 'application_detail' a.pk %}">{{ a.application_number }}</a>{% else %}{{ a.application_number }}{% endif %}</td>
+        <td>{{ a.applicant.first_name }} {{ a.applicant.last_name }}</td>
+        <td>{{ a.job_post.title }}</td>
+        <td>{{ a.get_status_display }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No applications yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 
-<h3>Applications by job category</h3>
-<table>
-  <tr><th>Category</th><th>Applications</th><th>Share</th></tr>
-  {% for label, count, pct in category_bars %}
-  <tr>
-    <td>{{ label }}</td>
-    <td>{{ count }}</td>
-    <td style="width:50%"><div style="background:#c2185b;height:12px;border-radius:3px;width:{{ pct }}%"></div></td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="3">No applications yet.</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Upcoming interviews</h3>
+    <table>
+      <tr><th>When</th><th>Applicant</th><th>Job</th><th>Interviewer</th></tr>
+      {% for i in upcoming_interviews %}
+      <tr>
+        <td>{{ i.interview_date|date:"M j" }}, {{ i.interview_time|time:"g:i A" }}</td>
+        <td>{{ i.application.applicant.first_name }} {{ i.application.applicant.last_name }}</td>
+        <td>{{ i.application.job_post.title }}</td>
+        <td>{{ i.interviewer }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No upcoming interviews.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 
-<h3>Hiring trends</h3>
-<table>
-  <tr><th>Month</th><th>Hires</th><th>Trend</th></tr>
-  {% for label, count, pct in hiring_bars %}
-  <tr>
-    <td>{{ label }}</td>
-    <td>{{ count }}</td>
-    <td style="width:50%"><div style="background:#c2185b;height:12px;border-radius:3px;width:{{ pct }}%"></div></td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="3">No hires yet.</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Recent job posts</h3>
+    <table>
+      <tr><th>Job</th><th>Employer</th><th>Status</th><th>Applicants</th></tr>
+      {% for j in recent_jobs %}
+      <tr>
+        <td><a href="{% url 'jobpost_detail' j.pk %}">{{ j.title }}</a></td>
+        <td>{{ j.employer.company_name }}</td>
+        <td>{{ j.get_status_display }}</td>
+        <td>{{ j.job_applicants }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No job posts yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 
-<h3>Applications by status</h3>
-<table>
-  <tr><th>Status</th><th>Total</th></tr>
-  {% for label, count in status_breakdown %}
-  <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Jobs closing in 7 days</h3>
+    <table>
+      <tr><th>Job</th><th>Employer</th><th>Deadline</th></tr>
+      {% for j in closing_soon %}
+      <tr>
+        <td><a href="{% url 'jobpost_detail' j.pk %}">{{ j.title }}</a></td>
+        <td>{{ j.employer.company_name }}</td>
+        <td>{{ j.application_deadline|date:"M j, Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">No jobs are closing soon.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 
-<h3>Recent applications</h3>
-<table>
-  <tr><th>Number</th><th>Applicant</th><th>Job</th><th>Applied</th><th>Status</th></tr>
-  {% for a in recent_applications %}
-  <tr>
-    <td><a href="{% url 'application_detail' a.pk %}">{{ a.application_number }}</a></td>
-    <td>{{ a.applicant.first_name }} {{ a.applicant.last_name }}</td>
-    <td>{{ a.job_post.title }}</td>
-    <td>{{ a.application_date|date:"M j, Y" }}</td>
-    <td>{{ a.get_status_display }}</td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="5">No applications yet.</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Applications by status</h3>
+    <table>
+      <tr><th>Status</th><th>Total</th></tr>
+      {% for label, count in status_breakdown %}
+      <tr><td>{{ label }}</td><td>{{ count }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 
-<h3>Upcoming interviews</h3>
-<table>
-  <tr><th>Date</th><th>Time</th><th>Applicant</th><th>Job</th><th>Interviewer</th><th>Status</th></tr>
-  {% for i in upcoming_interviews %}
-  <tr>
-    <td>{{ i.interview_date|date:"M j, Y" }}</td>
-    <td>{{ i.interview_time|time:"g:i A" }}</td>
-    <td>{{ i.application.applicant.first_name }} {{ i.application.applicant.last_name }}</td>
-    <td>{{ i.application.job_post.title }}</td>
-    <td>{{ i.interviewer }}</td>
-    <td>{{ i.get_status_display }}</td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="6">No upcoming interviews.</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Applications by job category</h3>
+    <table>
+      <tr><th>Category</th><th>Total</th><th></th></tr>
+      {% for label, count, pct in category_bars %}
+      <tr>
+        <td>{{ label }}</td>
+        <td>{{ count }}</td>
+        <td class="barcell"><span class="bar-fill" style="width:{{ pct }}%"></span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">No applications yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
 
-<h3>Jobs closing in 7 days</h3>
-<table>
-  <tr><th>Job</th><th>Employer</th><th>Deadline</th></tr>
-  {% for j in closing_soon %}
-  <tr>
-    <td><a href="{% url 'jobpost_detail' j.pk %}">{{ j.title }}</a></td>
-    <td>{{ j.employer.company_name }}</td>
-    <td>{{ j.application_deadline|date:"M j, Y" }}</td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="3">No jobs are closing soon.</td></tr>
-  {% endfor %}
-</table>
+  <section class="card">
+    <h3>Hiring trends</h3>
+    <table>
+      <tr><th>Month</th><th>Hires</th><th></th></tr>
+      {% for label, count, pct in hiring_bars %}
+      <tr>
+        <td>{{ label }}</td>
+        <td>{{ count }}</td>
+        <td class="barcell"><span class="bar-fill" style="width:{{ pct }}%"></span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3">No hires yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
 {% endblock %}

@@ -1,13 +1,17 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Job requirements{% endblock %}
 {% block content %}
-<h2>Requirements for {{ job.title }}</h2>
-<p>{{ job.employer.company_name }}</p>
-<p><a class="btn gray" href="{% url 'jobpost_list' %}">Back to job posts</a></p>
+<div class="page-head">
+  <div>
+    <a class="crumb" href="{% url 'jobpost_detail' job.pk %}">Back to job post</a>
+    <h2>Requirements for {{ job.title }}</h2>
+    <p class="sub">{{ job.employer.company_name }}</p>
+  </div>
+</div>
 
 <table>
   <tr>
-    <th>Education</th><th>Skills</th><th>Experience</th>
+    <th>Education</th><th>Skills and technical skills</th><th>Experience</th>
     <th>Certifications</th><th>Other</th><th>Actions</th>
   </tr>
   {% for r in requirements %}
@@ -18,7 +22,7 @@
     <td>{{ r.certifications }}</td>
     <td>{{ r.other_qualifications|linebreaksbr }}</td>
     <td>
-      <form method="post" action="{% url 'requirement_delete' r.pk %}" class="inline">
+      <form method="post" action="{% url 'requirement_delete' r.pk %}" class="inline" onsubmit="return confirm('Delete this requirement?');">
         {% csrf_token %}
         <button type="submit" class="link-btn">Delete</button>
       </form>
@@ -30,16 +34,8 @@
 </table>
 
 <h3>Add requirement</h3>
-<form method="post">
+<form method="post" class="form">
   {% csrf_token %}
-  {{ form.non_field_errors }}
-  {% for field in form %}
-  <p>
-    {{ field.label_tag }}<br>
-    {{ field }}
-    {{ field.errors }}
-  </p>
-  {% endfor %}
-  <button class="btn" type="submit">Add requirement</button>
+  {% include 'jobportal/_form.html' with submit='Add requirement' %}
 </form>
 {% endblock %}

@@ -1,153 +1,29 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
-{% load static %}
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Job Portal{% endblock %}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'jobportal/style.css' %}">
-<style>
-  :root {
-    --ink: #2a2127;
-    --muted: #6b5f66;
-    --paper: #faf6f8;
-    --surface: #ffffff;
-    --line: #e8dde2;
-    --pine: #c2185b;
-    --pine-dark: #9c1349;
-    --good: #2f855a;
-    --idle: #a99ca3;
-    --bad: #a12622;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--paper); color: var(--ink);
-    font-family: "Public Sans", "Segoe UI", Arial, sans-serif;
-    font-size: 15px; line-height: 1.5;
-  }
-
-  .shell { display: flex; min-height: 100vh; }
-  .side {
-    width: 220px; flex-shrink: 0; background: var(--pine);
-    padding: 28px 20px; position: sticky; top: 0; height: 100vh;
-  }
-  .brand {
-    display: block; color: #fff; font-size: 1.35rem; font-weight: 700;
-    letter-spacing: -0.01em; text-decoration: none; margin-bottom: 32px;
-  }
-  .side nav a {
-    display: block; color: #fbd3e1; text-decoration: none;
-    padding: 8px 10px; margin: 0 -10px 2px; border-radius: 4px;
-  }
-  .side nav a:hover, .side nav a.current { background: var(--pine-dark); color: #fff; }
-  .side nav a.current { font-weight: 600; box-shadow: inset 3px 0 0 #f06292; }
-  main { flex: 1; min-width: 0; padding: 24px 32px; }
-
-  h2 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 20px; letter-spacing: -0.01em; }
-  h3 { font-size: 1.05rem; margin: 28px 0 8px; }
-  h2 .badge { margin-left: 10px; font-size: 0.9rem; font-weight: 400; }
-  a { color: var(--pine); }
-  .summary { font-size: 1.05rem; margin: 0 0 24px; }
-
-  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); }
-  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-weight: 600; color: var(--muted); font-size: 0.9rem; }
-  tr:last-child th, tr:last-child td { border-bottom: 0; }
-  tr:hover td { background: #fbeff4; }
-
-  .btn {
-    display: inline-block; padding: 8px 14px; background: var(--pine); color: #fff;
-    border: 1px solid var(--pine); border-radius: 4px; font: inherit; font-weight: 600;
-    text-decoration: none; cursor: pointer;
-  }
-  .btn:hover { background: var(--pine-dark); }
-  .btn.gray { background: transparent; color: var(--ink); border-color: #cdbfc6; }
-  .btn.gray:hover { background: #f3e9ee; }
-  .link-btn {
-    background: none; border: 0; padding: 0; color: var(--pine);
-    text-decoration: underline; cursor: pointer; font: inherit;
-  }
-  form.inline { display: inline; margin-left: 12px; }
-
-  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
-  main form:not(.bar):not(.inline) { max-width: 560px; }
-  .field { margin-bottom: 16px; }
-  .field label { display: block; font-weight: 600; margin-bottom: 4px; }
-  input[type=text], input[type=email], input[type=url], input[type=date],
-  input[type=number], select, textarea {
-    padding: 8px 10px; border: 1px solid #cdbfc6; border-radius: 4px;
-    background: #fff; color: var(--ink); font: inherit;
-  }
-  .field input[type=text], .field input[type=email], .field input[type=url],
-  .field input[type=date], .field input[type=number], .field select, .field textarea { width: 100%; }
-  .field input[type=checkbox] { width: auto; margin-right: 6px; }
-  .errorlist { margin: 4px 0 0; padding: 0; list-style: none; }
-  .error { color: var(--bad); font-size: 0.9rem; margin-top: 4px; }
-
-  .msg { border-left: 3px solid var(--pine); background: #fce9f0; padding: 10px 14px; margin-bottom: 16px; }
-
-  .badge { display: inline-flex; align-items: center; gap: 6px; }
-  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--idle); }
-  .badge.active::before { background: var(--good); }
-  .badge.inactive::before { background: var(--idle); }
-
-  .sidebar-user { margin-top: 24px; padding-top: 12px; border-top: 1px solid #f06292; color: #fff; font-size: 0.9rem; }
-  .sidebar-user .link-btn { color: #fff; }
-
-  main :focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
-  .side :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-  @media (max-width: 800px) {
-    .shell { display: block; }
-    .side { position: static; width: auto; height: auto; padding: 14px 16px; }
-    .brand { margin-bottom: 10px; }
-    .side nav { display: flex; flex-wrap: wrap; gap: 6px; }
-    .side nav a { margin: 0; }
-    main { padding: 20px 16px 40px; }
-    table { display: block; overflow-x: auto; }
-  }
-  body { background: #faf5f8; color: #2b2b2b; font-size: 15px; }
-  h2 { font-size: 24px; margin: 0 0 16px; }
-  h3 { font-size: 18px; margin: 28px 0 10px; color: #9c1349; }
-  p { line-height: 1.5; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #ead5df; margin-bottom: 20px; font-size: 14px; }
-  th { background: #fbeaf1; color: #9c1349; text-align: left; font-weight: 600; }
-  th, td { padding: 10px 14px; border-bottom: 1px solid #f1e3ea; vertical-align: top; }
-  tr:nth-child(even) td { background: #fdf8fb; }
-  tr:hover td { background: #fbeaf1; }
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; padding: 12px; background: #fff; border: 1px solid #ead5df; border-radius: 6px; }
-  .bar input, .bar select { padding: 8px 10px; border: 1px solid #d9c3cf; border-radius: 4px; background: #fff; font: inherit; }
-  .bar input[type=text] { min-width: 240px; flex: 1; }
-  .btn { display: inline-block; padding: 8px 14px; background: #c2185b; color: #fff; border: 0; border-radius: 4px; font: inherit; text-decoration: none; cursor: pointer; }
-  .btn:hover { background: #9c1349; }
-  .btn.gray { background: #fff; color: #444; border: 1px solid #d9c3cf; }
-  .btn.gray:hover { background: #f6e9ef; }
-  form:not(.bar):not(.inline) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), select, textarea) { width: 100%; max-width: 720px; padding: 8px 10px; border: 1px solid #d9c3cf; border-radius: 4px; background: #fff; font: inherit; box-sizing: border-box; }
-  form:not(.bar):not(.inline) :is(input, select, textarea):focus, .bar :is(input, select):focus { outline: 2px solid #f3a6c4; border-color: #c2185b; }
-  .errorlist { margin: 4px 0 0; padding: 0; list-style: none; color: #b00020; font-size: 13px; }
-  small { color: #777; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Job Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'jobportal/style.css' %}">
 </head>
 <body>
 <div class="shell">
   <aside class="side">
     <a class="brand" href="{% url 'landing' %}">Job Portal</a>
     <nav>
-      {% if 'dashboard' in can_open %}<a href="{% url 'dashboard' %}" {% if '/dashboard' in request.path %}class="current"{% endif %}>Dashboard</a>{% endif %}
-      {% if 'jobpost_list' in can_open %}<a href="{% url 'jobpost_list' %}" {% if '/jobs' in request.path %}class="current"{% endif %}>Job posts</a>{% endif %}
-      {% if 'application_list' in can_open %}<a href="{% url 'application_list' %}" {% if '/applications' in request.path %}class="current"{% endif %}>Applications</a>{% endif %}
-      {% if 'interview_list' in can_open %}<a href="{% url 'interview_list' %}" {% if '/interviews' in request.path %}class="current"{% endif %}>Interviews</a>{% endif %}
-      {% if 'hiring_list' in can_open %}<a href="{% url 'hiring_list' %}" {% if '/hiring' in request.path %}class="current"{% endif %}>Hiring</a>{% endif %}
-      {% if 'report_index' in can_open %}<a href="{% url 'report_index' %}" {% if '/reports' in request.path %}class="current"{% endif %}>Reports</a>{% endif %}
-      {% if 'employer_list' in can_open %}<a href="{% url 'employer_list' %}" {% if '/employers' in request.path %}class="current"{% endif %}>Employers</a>{% endif %}
-      {% if 'category_list' in can_open %}<a href="{% url 'category_list' %}" {% if '/categories' in request.path %}class="current"{% endif %}>Job categories</a>{% endif %}
-      {% if 'applicant_list' in can_open %}<a href="{% url 'applicant_list' %}" {% if '/applicants' in request.path %}class="current"{% endif %}>Applicants</a>{% endif %}
+      {% if not can_open or 'dashboard' in can_open %}<a href="{% url 'dashboard' %}"{% if request.path|slice:":10" == "/dashboard" %} class="current"{% endif %}>Dashboard</a>{% endif %}
+      {% if not can_open or 'jobpost_list' in can_open %}<a href="{% url 'jobpost_list' %}"{% if request.path|slice:":5" == "/jobs" %} class="current"{% endif %}>Job posts</a>{% endif %}
+      {% if not can_open or 'application_list' in can_open %}<a href="{% url 'application_list' %}"{% if request.path|slice:":13" == "/applications" %} class="current"{% endif %}>Applications</a>{% endif %}
+      {% if not can_open or 'interview_list' in can_open %}<a href="{% url 'interview_list' %}"{% if request.path|slice:":11" == "/interviews" %} class="current"{% endif %}>Interviews</a>{% endif %}
+      {% if not can_open or 'hiring_list' in can_open %}<a href="{% url 'hiring_list' %}"{% if request.path|slice:":7" == "/hiring" %} class="current"{% endif %}>Hiring</a>{% endif %}
+      {% if not can_open or 'report_index' in can_open %}<a href="{% url 'report_index' %}"{% if request.path|slice:":8" == "/reports" %} class="current"{% endif %}>Reports</a>{% endif %}
+      {% if not can_open or 'employer_list' in can_open %}<a href="{% url 'employer_list' %}"{% if request.path|slice:":10" == "/employers" %} class="current"{% endif %}>Employers</a>{% endif %}
+      {% if not can_open or 'category_list' in can_open %}<a href="{% url 'category_list' %}"{% if request.path|slice:":11" == "/categories" %} class="current"{% endif %}>Job categories</a>{% endif %}
+      {% if not can_open or 'applicant_list' in can_open %}<a href="{% url 'applicant_list' %}"{% if request.path|slice:":11" == "/applicants" %} class="current"{% endif %}>Applicants</a>{% endif %}
+      {% url 'user_list' as users_url %}{% if users_url and 'user_list' in can_open %}<a href="{{ users_url }}"{% if request.path|slice:":6" == "/users" %} class="current"{% endif %}>Users</a>{% endif %}
       {% if user_role == 'admin' %}<a href="/admin/">Admin</a>{% endif %}
-      {% if 'notification_list' in can_open %}<a href="{% url 'notification_list' %}" {% if '/notifications' in request.path %}class="current"{% endif %}>Notifications</a>{% endif %}
-      {% if 'job_search' in can_open %}<a href="{% url 'job_search' %}" {% if '/browse' in request.path %}class="current"{% endif %}>Browse jobs</a>{% endif %}
+      {% if not can_open or 'notification_list' in can_open %}<a href="{% url 'notification_list' %}"{% if request.path|slice:":14" == "/notifications" %} class="current"{% endif %}>Notifications</a>{% endif %}
+      {% if not can_open or 'job_search' in can_open %}<a href="{% url 'job_search' %}"{% if request.path|slice:":7" == "/browse" %} class="current"{% endif %}>Browse jobs</a>{% endif %}
       {% if my_applicant_id %}
       <a href="{% url 'applicant_profile' my_applicant_id %}">My profile</a>
       <a href="{% url 'applicant_applications' my_applicant_id %}">My applications</a>
@@ -156,7 +32,7 @@
     {% if user.is_authenticated %}
     <div class="sidebar-user">
       <span>{{ user.username }}{% if user_role %} ({{ user_role }}){% endif %}</span>
-      <a href="{% url 'password_change' %}">Change password</a>
+      {% url 'password_change' as password_url %}{% if password_url %}<a href="{{ password_url }}">Change password</a>{% endif %}
       <form method="post" action="{% url 'logout' %}" class="inline">
         {% csrf_token %}
         <button type="submit" class="link-btn">Log out</button>
@@ -164,9 +40,9 @@
     </div>
     {% endif %}
   </aside>
-  <main>
+  <main id="main">
     {% for message in messages %}
-      <div class="msg">{{ message }}</div>
+      <div class="msg {{ message.tags }}"{% if message.tags == 'error' %} role="alert"{% endif %}>{{ message }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>

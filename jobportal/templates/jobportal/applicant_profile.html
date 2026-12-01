@@ -1,60 +1,61 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}{{ applicant.first_name }} {{ applicant.last_name }}{% endblock %}
 {% block content %}
-<h2>{{ applicant.first_name }} {{ applicant.last_name }}</h2>
-<p>
-  {{ applicant.applicant_number }}
-  <span class="badge {% if applicant.status == 'active' %}active{% else %}inactive{% endif %}">
-    {{ applicant.get_status_display }}
-  </span>
-</p>
-<p>Profile completion {{ completion }} percent.
-  {% if missing %}Still missing {{ missing|join:", " }}.{% endif %}
-</p>
+{% url 'applicant_edit' applicant.pk as edit_personal %}
+{% url 'applicant_education' applicant.pk as edit_education %}
+{% url 'applicant_skills' applicant.pk as edit_skills %}
+{% url 'applicant_profile_edit' applicant.pk as edit_training %}
+<div class="page-head">
+  <div>
+    {% if 'applicant_list' in can_open %}<a class="crumb" href="{% url 'applicant_list' %}">Back to applicants</a>{% endif %}
+    <h2>{{ applicant.first_name }} {{ applicant.last_name }}
+      <span class="badge {% if applicant.status == 'active' %}active{% else %}inactive{% endif %}">{{ applicant.get_status_display }}</span>
+    </h2>
+    <p class="sub">{{ applicant.applicant_number }}</p>
+  </div>
+  <div class="actions">
+    {% if 'applicant_applications' in can_open %}<a class="btn gray" href="{% url 'applicant_applications' applicant.pk %}">Application history</a>{% endif %}
+    {% if 'notification_list' in can_open %}<a class="btn gray" href="{% url 'notification_list' %}?applicant={{ applicant.pk }}">Notifications ({{ unread_notifications }})</a>{% endif %}
+    {% if 'applicant_edit' in can_open %}<a class="btn" href="{{ edit_personal }}">Edit personal info</a>{% endif %}
+  </div>
+</div>
 
-<p>
-  {% if 'applicant_list' in can_open %}<a class="btn gray" href="{% url 'applicant_list' %}">Back to applicants</a>{% endif %}
-  {% if 'applicant_edit' in can_open %}<a class="btn" href="{% url 'applicant_edit' applicant.pk %}">Edit personal info</a>{% endif %}
-  {% if 'applicant_profile_edit' in can_open %}<a class="btn" href="{% url 'applicant_profile_edit' applicant.pk %}">Edit training and references</a>{% endif %}
-  {% if 'applicant_applications' in can_open %}<a class="btn" href="{% url 'applicant_applications' applicant.pk %}">Application history</a>{% endif %}
-  {% if 'notification_list' in can_open %}<a class="btn" href="{% url 'notification_list' %}?applicant={{ applicant.pk }}">Notifications ({{ unread_notifications }})</a>{% endif %}
-</p>
+<div class="grid-2">
+  <section class="card wide">
+    <div class="card-head">
+      <h3>Profile completion</h3>
+      <span>{{ completion }} percent</span>
+    </div>
+    <div class="meter"><span style="width:{{ completion }}%"></span></div>
+    {% if missing %}<p class="muted">Still missing {{ missing|join:", " }}.</p>{% endif %}
+  </section>
 
-<table>
-  <tr><th>Contact number</th><td>{{ applicant.contact_number }}</td></tr>
-  <tr><th>Email</th><td>{{ applicant.email }}</td></tr>
-  <tr><th>Address</th><td>{{ applicant.address|default:"Not stated" }}</td></tr>
-  <tr><th>Date of birth</th><td>{{ applicant.date_of_birth|default:"Not stated" }}</td></tr>
-  <tr><th>Registered</th><td>{{ applicant.created_at|date:"F j, Y" }}</td></tr>
-  <tr><th>Applications</th><td>{{ application_total }}</td></tr>
-</table>
+  <section class="card">
+    <h3>Contact</h3>
+    <dl class="kv">
+      <dt>Contact number</dt><dd>{{ applicant.contact_number }}</dd>
+      <dt>Email</dt><dd>{{ applicant.email }}</dd>
+      <dt>Address</dt><dd>{{ applicant.address|default:"Not stated" }}</dd>
+      <dt>Date of birth</dt><dd>{{ applicant.date_of_birth|default:"Not stated" }}</dd>
+      <dt>Registered</dt><dd>{{ applicant.created_at|date:"M j, Y" }}</dd>
+      <dt>Applications</dt><dd>{{ application_total }}</dd>
+    </dl>
+  </section>
 
-<h3>Career objective</h3>
-<p>{{ applicant.career_objective|default:"Not added yet"|linebreaksbr }}</p>
+  {% include 'jobportal/_profile_card.html' with title='Career objective' text=applicant.career_objective edit_url=edit_personal edit_name='applicant_edit' %}
+  {% include 'jobportal/_profile_card.html' with title='Education' text=profile.education edit_url=edit_education edit_name='applicant_education' %}
+  {% include 'jobportal/_profile_card.html' with title='Skills' text=profile.skills edit_url=edit_skills edit_name='applicant_skills' %}
+  {% include 'jobportal/_profile_card.html' with title='Work experience' text=profile.work_experience edit_url=edit_skills edit_name='applicant_skills' %}
+  {% include 'jobportal/_profile_card.html' with title='Certifications' text=profile.certifications edit_url=edit_skills edit_name='applicant_skills' %}
+  {% include 'jobportal/_profile_card.html' with title='Training and seminars' text=profile.training edit_url=edit_training edit_name='applicant_profile_edit' %}
+  {% include 'jobportal/_profile_card.html' with title='References' text=profile.references edit_url=edit_training edit_name='applicant_profile_edit' %}
 
-<h3>Education</h3>
-{% if 'applicant_education' in can_open %}<p><a class="btn" href="{% url 'applicant_education' applicant.pk %}">Edit education</a></p>{% endif %}
-<p>{{ profile.education|default:"Not added yet"|linebreaksbr }}</p>
-
-<h3>Skills</h3>
-{% if 'applicant_skills' in can_open %}<p><a class="btn" href="{% url 'applicant_skills' applicant.pk %}">Edit skills, experience, and certifications</a></p>{% endif %}
-<p>{{ profile.skills|default:"Not added yet"|linebreaksbr }}</p>
-
-<h3>Work experience</h3>
-<p>{{ profile.work_experience|default:"Not added yet"|linebreaksbr }}</p>
-
-<h3>Certifications</h3>
-<p>{{ profile.certifications|default:"Not added yet"|linebreaksbr }}</p>
-
-<h3>Training and seminars</h3>
-<p>{{ profile.training|default:"Not added yet"|linebreaksbr }}</p>
-
-<h3>Resume</h3>
-<p>
-  {% if profile.resume %}<a href="{{ profile.resume.url }}" target="_blank">View resume</a>{% else %}Not uploaded yet{% endif %}
-  {% if 'applicant_resume' in can_open %}<a class="btn" href="{% url 'applicant_resume' applicant.pk %}">{% if profile.resume %}Replace resume{% else %}Upload resume{% endif %}</a>{% endif %}
-</p>
-
-<h3>References</h3>
-<p>{{ profile.references|default:"Not added yet"|linebreaksbr }}</p>
+  <section class="card">
+    <div class="card-head">
+      <h3>Resume</h3>
+      {% if 'applicant_resume' in can_open %}<a href="{% url 'applicant_resume' applicant.pk %}">{% if profile.resume %}Replace{% else %}Upload{% endif %}</a>{% endif %}
+    </div>
+    {% if profile.resume %}<p><a href="{{ profile.resume.url }}" target="_blank">View resume</a></p>{% else %}<p class="muted">Not uploaded yet</p>{% endif %}
+  </section>
+</div>
 {% endblock %}

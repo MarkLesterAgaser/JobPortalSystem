@@ -1,31 +1,28 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Resume{% endblock %}
 {% block content %}
-<h2>Resume for {{ applicant.first_name }} {{ applicant.last_name }}</h2>
+{% url 'applicant_profile' applicant.pk as cancel_url %}
+<div class="page-head">
+  <div>
+    <a class="crumb" href="{{ cancel_url }}">Back to profile</a>
+    <h2>Resume for {{ applicant.first_name }} {{ applicant.last_name }}</h2>
+    <p class="sub">
+      {% if profile.resume %}Current resume <a href="{{ profile.resume.url }}" target="_blank">{{ profile.resume.name|cut:"resumes/" }}</a>{% else %}No resume uploaded yet.{% endif %}
+    </p>
+  </div>
+</div>
 
-{% if profile.resume %}
-<p>Current resume <a href="{{ profile.resume.url }}" target="_blank">{{ profile.resume.name|cut:"resumes/" }}</a></p>
-{% else %}
-<p>No resume uploaded yet.</p>
-{% endif %}
-
-<form method="post" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data" class="form">
   {% csrf_token %}
-  {{ form.non_field_errors }}
-  {% for field in form %}
-  <p>
-    {{ field.label_tag }}<br>
-    {{ field }}<br>
-    <small>{{ field.help_text }}</small>
-    {{ field.errors }}
-  </p>
-  {% endfor %}
-  <button class="btn" type="submit">{% if profile.resume %}Replace resume{% else %}Upload resume{% endif %}</button>
-  <a class="btn gray" href="{% url 'applicant_profile' applicant.pk %}">Cancel</a>
+  {% if profile.resume %}
+  {% include 'jobportal/_form.html' with submit='Replace resume' cancel=cancel_url %}
+  {% else %}
+  {% include 'jobportal/_form.html' with submit='Upload resume' cancel=cancel_url %}
+  {% endif %}
 </form>
 
 {% if profile.resume %}
-<form method="post" action="{% url 'applicant_resume_delete' applicant.pk %}" style="margin-top:16px;" onsubmit="return confirm('Delete this resume?');">
+<form method="post" action="{% url 'applicant_resume_delete' applicant.pk %}" class="after-form" onsubmit="return confirm('Delete this resume?');">
   {% csrf_token %}
   <button class="btn gray" type="submit">Delete resume</button>
 </form>
