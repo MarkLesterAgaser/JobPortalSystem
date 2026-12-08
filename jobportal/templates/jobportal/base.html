@@ -3,47 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}Job Portal{% endblock %}</title>
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('theme'); } catch (error) {}
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="stylesheet" href="{% static 'jobportal/style.css' %}">
+  <script src="{% static 'jobportal/app.js' %}" defer></script>
 </head>
 <body>
+<svg class="sprite" aria-hidden="true" focusable="false"><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol><symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M3 13h18"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 12.5h6M9 16.5h6"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16 9.5"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></symbol><symbol id="i-building" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7.5h2M13 7.5h2M9 11.5h2M13 11.5h2M10 21v-4.5h4V21"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 3h9.5l8 8a2 2 0 0 1 0 2.8l-6.7 6.7a2 2 0 0 1-2.8 0L3 12.5z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.4c1.8.8 3 2.7 3 5.6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21.5h4"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 3 8 7.5 9.5 4.5-1.5 7.5-5 7.5-9.5V6z"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
 <div class="shell">
   <aside class="side">
-    <a class="brand" href="{% url 'landing' %}">Job Portal</a>
-    <nav>
-      {% if not can_open or 'dashboard' in can_open %}<a href="{% url 'dashboard' %}"{% if request.path|slice:":10" == "/dashboard" %} class="current"{% endif %}>Dashboard</a>{% endif %}
-      {% if not can_open or 'jobpost_list' in can_open %}<a href="{% url 'jobpost_list' %}"{% if request.path|slice:":5" == "/jobs" %} class="current"{% endif %}>Job posts</a>{% endif %}
-      {% if not can_open or 'application_list' in can_open %}<a href="{% url 'application_list' %}"{% if request.path|slice:":13" == "/applications" %} class="current"{% endif %}>Applications</a>{% endif %}
-      {% if not can_open or 'interview_list' in can_open %}<a href="{% url 'interview_list' %}"{% if request.path|slice:":11" == "/interviews" %} class="current"{% endif %}>Interviews</a>{% endif %}
-      {% if not can_open or 'hiring_list' in can_open %}<a href="{% url 'hiring_list' %}"{% if request.path|slice:":7" == "/hiring" %} class="current"{% endif %}>Hiring</a>{% endif %}
-      {% if not can_open or 'report_index' in can_open %}<a href="{% url 'report_index' %}"{% if request.path|slice:":8" == "/reports" %} class="current"{% endif %}>Reports</a>{% endif %}
-      {% if not can_open or 'employer_list' in can_open %}<a href="{% url 'employer_list' %}"{% if request.path|slice:":10" == "/employers" %} class="current"{% endif %}>Employers</a>{% endif %}
-      {% if not can_open or 'category_list' in can_open %}<a href="{% url 'category_list' %}"{% if request.path|slice:":11" == "/categories" %} class="current"{% endif %}>Job categories</a>{% endif %}
-      {% if not can_open or 'applicant_list' in can_open %}<a href="{% url 'applicant_list' %}"{% if request.path|slice:":11" == "/applicants" %} class="current"{% endif %}>Applicants</a>{% endif %}
-      {% url 'user_list' as users_url %}{% if users_url and 'user_list' in can_open %}<a href="{{ users_url }}"{% if request.path|slice:":6" == "/users" %} class="current"{% endif %}>Users</a>{% endif %}
-      {% if user_role == 'admin' %}<a href="/admin/">Admin</a>{% endif %}
-      {% if not can_open or 'notification_list' in can_open %}<a href="{% url 'notification_list' %}"{% if request.path|slice:":14" == "/notifications" %} class="current"{% endif %}>Notifications</a>{% endif %}
-      {% if not can_open or 'job_search' in can_open %}<a href="{% url 'job_search' %}"{% if request.path|slice:":7" == "/browse" %} class="current"{% endif %}>Browse jobs</a>{% endif %}
+    <a class="brand" href="{% url 'landing' %}"><span class="logo-mark"></span>Job Portal</a>
+    <nav aria-label="Main">
+      {% if not can_open or 'dashboard' in can_open %}<a href="{% url 'dashboard' %}"{% if request.path|slice:":10" == "/dashboard" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-dashboard"/></svg><span>Dashboard</span></a>{% endif %}
+      {% if not can_open or 'jobpost_list' in can_open %}<a href="{% url 'jobpost_list' %}"{% if request.path|slice:":5" == "/jobs" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-briefcase"/></svg><span>Job posts</span></a>{% endif %}
+      {% if not can_open or 'application_list' in can_open %}<a href="{% url 'application_list' %}"{% if request.path|slice:":13" == "/applications" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span>Applications</span></a>{% endif %}
+      {% if not can_open or 'interview_list' in can_open %}<a href="{% url 'interview_list' %}"{% if request.path|slice:":11" == "/interviews" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span>Interviews</span></a>{% endif %}
+      {% if not can_open or 'hiring_list' in can_open %}<a href="{% url 'hiring_list' %}"{% if request.path|slice:":7" == "/hiring" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Hiring</span></a>{% endif %}
+      {% if not can_open or 'report_index' in can_open %}<a href="{% url 'report_index' %}"{% if request.path|slice:":8" == "/reports" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>Reports</span></a>{% endif %}
+      {% if not can_open or 'employer_list' in can_open %}<a href="{% url 'employer_list' %}"{% if request.path|slice:":10" == "/employers" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-building"/></svg><span>Employers</span></a>{% endif %}
+      {% if not can_open or 'category_list' in can_open %}<a href="{% url 'category_list' %}"{% if request.path|slice:":11" == "/categories" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg><span>Job categories</span></a>{% endif %}
+      {% if not can_open or 'applicant_list' in can_open %}<a href="{% url 'applicant_list' %}"{% if request.path|slice:":11" == "/applicants" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span>Applicants</span></a>{% endif %}
+      {% url 'user_list' as users_url %}{% if users_url and 'user_list' in can_open %}<a href="{{ users_url }}"{% if request.path|slice:":6" == "/users" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>Users</span></a>{% endif %}
+      {% if user_role == 'admin' %}<a href="/admin/"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg><span>Admin</span></a>{% endif %}
+      {% if not can_open or 'notification_list' in can_open %}<a href="{% url 'notification_list' %}"{% if request.path|slice:":14" == "/notifications" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span>Notifications</span></a>{% endif %}
+      {% if not can_open or 'job_search' in can_open %}<a href="{% url 'job_search' %}"{% if request.path|slice:":7" == "/browse" %} class="current" aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>Browse jobs</span></a>{% endif %}
       {% if my_applicant_id %}
-      <a href="{% url 'applicant_profile' my_applicant_id %}">My profile</a>
-      <a href="{% url 'applicant_applications' my_applicant_id %}">My applications</a>
+      <a href="{% url 'applicant_profile' my_applicant_id %}"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>My profile</span></a>
+      <a href="{% url 'applicant_applications' my_applicant_id %}"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg><span>My applications</span></a>
       {% endif %}
     </nav>
     {% if user.is_authenticated %}
     <div class="sidebar-user">
-      <span>{{ user.username }}{% if user_role %} ({{ user_role }}){% endif %}</span>
-      {% url 'password_change' as password_url %}{% if password_url %}<a href="{{ password_url }}">Change password</a>{% endif %}
-      <form method="post" action="{% url 'logout' %}" class="inline">
-        {% csrf_token %}
-        <button type="submit" class="link-btn">Log out</button>
-      </form>
+      <div class="who">
+        <div>
+          <strong>{{ user.username }}</strong>
+          {% if user_role %}<span class="role-tag">{{ user_role|capfirst }}</span>{% endif %}
+        </div>
+        <button type="button" class="icon-btn theme-toggle" aria-label="Dark mode" title="Switch between light and dark"><svg class="ico i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ico i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      </div>
+      <div class="links">
+        {% url 'password_change' as password_url %}{% if password_url %}<a href="{{ password_url }}">Change password</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="link-btn">Log out</button>
+        </form>
+      </div>
     </div>
     {% endif %}
   </aside>
+
   <main id="main">
-    {% for message in messages %}
-      <div class="msg {{ message.tags }}"{% if message.tags == 'error' %} role="alert"{% endif %}>{{ message }}</div>
-    {% endfor %}
+    {% if messages %}
+    <div class="msgs">
+      {% for message in messages %}
+      <div class="msg {{ message.tags }}"{% if message.tags == 'error' %} role="alert"{% endif %}>
+        <span class="msg-text">{{ message }}</span>
+        <button type="button" class="msg-close" aria-label="Dismiss message"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </div>
