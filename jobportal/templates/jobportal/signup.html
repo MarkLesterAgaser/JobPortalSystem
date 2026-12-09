@@ -1,0 +1,64 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Create an account</title>
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('theme'); } catch (error) {}
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="{% static 'jobportal/style.css' %}?v=4">
+  <script src="{% static 'jobportal/app.js' %}?v=4" defer></script>
+</head>
+<body class="login-page">
+  <div class="login-bg" aria-hidden="true"></div>
+
+  <div class="login-wrap">
+    <div class="login-box signup-box">
+      <div class="login-brand">
+        <span class="logo-mark"></span>
+        <h1>Create an account</h1>
+      </div>
+      <p class="login-lead">
+        {% if kind == 'employer' %}Register your company to post jobs.{% else %}Sign up to apply for jobs and track your applications.{% endif %}
+      </p>
+
+      <div class="switch">
+        <a href="{% url 'signup' %}" class="{% if kind == 'applicant' %}on{% endif %}">Job seeker</a>
+        <a href="{% url 'signup_employer' %}" class="{% if kind == 'employer' %}on{% endif %}">Employer</a>
+      </div>
+
+      {% if kind == 'employer' %}
+      <p class="demo-note">An admin checks new employer accounts before you can log in.</p>
+      {% endif %}
+
+      <form method="post" class="stack-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        {% if field.name != 'fax_number' %}
+        <div class="field{% if field.name in wide_fields %} wide{% endif %}{% if field.errors %} has-error{% endif %}">
+          {{ field.label_tag }}
+          {{ field }}
+          {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+          {{ field.errors }}
+        </div>
+        {% endif %}
+        {% endfor %}
+        <div class="hp" aria-hidden="true">{{ form.fax_number }}</div>
+        <button type="submit" class="btn">Create account</button>
+      </form>
+
+      <p class="login-switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+  </div>
+</body>
+</html>

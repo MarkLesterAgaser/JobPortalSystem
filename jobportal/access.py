@@ -3,7 +3,7 @@ from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import ObjectDoesNotExist
 from django.shortcuts import redirect
 
-OPEN_NAMES = {'login', 'logout', 'landing', 'home', 'password_change'}
+OPEN_NAMES = {'login', 'logout', 'landing', 'home', 'password_change', 'signup', 'signup_employer'}
 
 ADMIN_ONLY = {
     'employer_list', 'employer_add', 'employer_toggle',
@@ -143,7 +143,7 @@ class RoleAccessMiddleware:
             return None
         name = match.url_name
         if not request.user.is_authenticated:
-            if name == 'login':
+            if name in ('login', 'signup', 'signup_employer'):
                 return None
             return redirect_to_login(request.get_full_path())
         role = get_role(request.user)

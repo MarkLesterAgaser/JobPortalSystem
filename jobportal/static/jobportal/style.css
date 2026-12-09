@@ -1,5 +1,5 @@
 /*
-  Job Portal stylesheet, version 3.
+  Job Portal stylesheet, version 4, pastel pink theme.
 
   Design ideas used here
   1. Concentric radius. Outer radius = inner radius + the gap between them.
@@ -14,31 +14,37 @@
   10. Multiply blending. Soft color glows on the login page blend into the page.
 
   Change the number after --hue to recolor the whole site.
-  Try 265 for indigo, 5 for pink, 175 for teal.
+  355 is pink. Try 265 for indigo or 175 for teal.
 
   Save as jobportal/static/jobportal/style.css
 */
 
 :root {
-    --hue: 265;
+    --hue: 355;
 
     /* Surfaces and text, light mode */
-    --bg: oklch(98% 0.005 265);
-    --surface: oklch(100% 0 0);
-    --surface-2: oklch(96.5% 0.007 265);
-    --ink: oklch(21% 0.02 265);
-    --muted: oklch(50% 0.02 265);
-    --line: oklch(21% 0.02 265 / 0.12);
-    --line-strong: oklch(21% 0.02 265 / 0.3);
+    --bg: oklch(97.6% 0.014 355);
+    --surface: oklch(99.4% 0.005 355);
+    --surface-2: oklch(95.4% 0.024 355);
+    --pastel: oklch(94.5% 0.04 355);
+    --pastel-2: oklch(91.5% 0.055 15);
+    --ink: oklch(25% 0.035 350);
+    --muted: oklch(50% 0.035 350);
+    --line: oklch(40% 0.06 350 / 0.14);
+    --line-strong: oklch(40% 0.06 350 / 0.32);
 
     /* Accent */
-    --accent: oklch(52% 0.2 var(--hue));
-    --accent-2: oklch(58% 0.19 calc(var(--hue) + 50));
-    --accent-text: oklch(42% 0.18 var(--hue));
-    --accent-soft: oklch(52% 0.2 var(--hue) / 0.1);
-    --btn-a: oklch(57% 0.2 var(--hue));
-    --btn-b: oklch(50% 0.2 var(--hue));
+    --accent: oklch(55% 0.19 var(--hue));
+    --accent-2: oklch(63% 0.17 calc(var(--hue) + 30));
+    --accent-text: oklch(45% 0.17 var(--hue));
+    --accent-soft: oklch(55% 0.19 var(--hue) / 0.1);
+    --btn-a: oklch(61% 0.19 var(--hue));
+    --btn-b: oklch(53% 0.19 var(--hue));
     --on-accent: oklch(99% 0 0);
+
+    /* Admin link. A different color on purpose. */
+    --admin: oklch(45% 0.13 285);
+    --admin-soft: oklch(94.5% 0.03 285);
 
     /* Status colors */
     --ok: oklch(58% 0.15 155);
@@ -46,9 +52,9 @@
     --error-soft: oklch(50% 0.2 25 / 0.08);
 
     /* Depth */
-    --shadow-1: 0 1px 2px oklch(21% 0.02 265 / 0.06);
-    --shadow-2: 0 10px 30px oklch(21% 0.02 265 / 0.1);
-    --highlight: inset 0 1px 0 oklch(100% 0 0 / 0.6);
+    --shadow-1: 0 1px 2px oklch(30% 0.06 350 / 0.07);
+    --shadow-2: 0 10px 30px oklch(30% 0.06 350 / 0.1);
+    --highlight: inset 0 1px 0 oklch(100% 0 0 / 0.7);
 
     /* Concentric radius */
     --r-ctl: 8px;
@@ -67,21 +73,26 @@
 }
 
 :root[data-theme="dark"] {
-    --bg: oklch(15% 0.014 265);
-    --surface: oklch(20% 0.016 265);
-    --surface-2: oklch(25% 0.018 265);
-    --ink: oklch(94% 0.008 265);
-    --muted: oklch(72% 0.015 265);
+    --bg: oklch(16% 0.022 355);
+    --surface: oklch(21% 0.025 355);
+    --surface-2: oklch(26% 0.03 355);
+    --pastel: oklch(30% 0.05 355);
+    --pastel-2: oklch(28% 0.06 15);
+    --ink: oklch(94% 0.01 355);
+    --muted: oklch(72% 0.025 355);
     --line: oklch(100% 0 0 / 0.1);
     --line-strong: oklch(100% 0 0 / 0.24);
 
-    --accent: oklch(66% 0.19 var(--hue));
-    --accent-2: oklch(70% 0.17 calc(var(--hue) + 50));
-    --accent-text: oklch(80% 0.14 var(--hue));
-    --accent-soft: oklch(66% 0.19 var(--hue) / 0.18);
-    --btn-a: oklch(72% 0.18 var(--hue));
-    --btn-b: oklch(64% 0.19 var(--hue));
-    --on-accent: oklch(15% 0.02 265);
+    --accent: oklch(70% 0.17 var(--hue));
+    --accent-2: oklch(74% 0.15 calc(var(--hue) + 30));
+    --accent-text: oklch(82% 0.12 var(--hue));
+    --accent-soft: oklch(70% 0.17 var(--hue) / 0.18);
+    --btn-a: oklch(74% 0.16 var(--hue));
+    --btn-b: oklch(66% 0.17 var(--hue));
+    --on-accent: oklch(17% 0.03 355);
+
+    --admin: oklch(78% 0.11 285);
+    --admin-soft: oklch(30% 0.06 285);
 
     --ok: oklch(74% 0.16 155);
     --error: oklch(72% 0.17 25);
@@ -1275,6 +1286,378 @@ a.stat-box[href]:hover {
 }
 
 
+/* Admin link at the bottom of the sidebar. It uses its own color. */
+
+.admin-link {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0.5rem 2px 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid color-mix(in oklch, var(--admin) 28%, transparent);
+    border-radius: var(--r-ctl);
+    background: var(--admin-soft);
+    color: var(--admin);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-link:hover {
+    border-color: var(--admin);
+}
+
+
+/* Headline banner. Used on search pages and at the top of list pages. */
+
+.hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: var(--space);
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--r-box) + 6px);
+    background: linear-gradient(in oklch 120deg, var(--pastel), var(--pastel-2));
+    box-shadow: var(--shadow-1), var(--highlight);
+}
+
+.hero-text h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.hero-text p {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+}
+
+.hero-text .btn {
+    margin-top: 0.75rem;
+}
+
+
+/* Pill search bar. Each part has an icon and sits next to a thin divider. */
+
+.pill-search {
+    display: flex;
+    flex: 1 1 560px;
+    align-items: stretch;
+    max-width: 780px;
+    margin-left: auto;
+    padding: 5px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-2);
+}
+
+.pill-search:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-2);
+}
+
+.seg {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0 0.9rem;
+    color: var(--muted);
+}
+
+.seg.grow {
+    flex: 1 1 200px;
+}
+
+.seg + .seg {
+    border-left: 1px solid var(--line);
+}
+
+.seg input,
+.seg select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ink);
+}
+
+.seg input:focus,
+.seg select:focus {
+    border-color: transparent;
+    box-shadow: none;
+}
+
+.pill-search .btn {
+    min-height: 2.5rem;
+    margin: 0;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+}
+
+
+.search-form {
+    margin: 0;
+}
+
+
+/* More filters, hidden until opened */
+
+.more-filters {
+    margin: 0 0 var(--space);
+}
+
+.more-filters summary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--r-ctl);
+    color: var(--accent-text);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.more-filters summary::-webkit-details-marker {
+    display: none;
+}
+
+.more-filters summary:hover {
+    background: var(--accent-soft);
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding: var(--space);
+    border: 1px solid var(--line);
+    border-radius: var(--r-box);
+    background: var(--surface);
+    box-shadow: var(--shadow-1), var(--highlight);
+}
+
+.filters-grid label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+.filters-grid input,
+.filters-grid select {
+    width: 100%;
+    margin-top: 0.25rem;
+}
+
+
+/* Popular category tiles. The icon box sits 6px inside, so its radius is 8px. */
+
+.cats h3 {
+    margin: 0 0 0.75rem;
+}
+
+.cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.6rem;
+    margin: 0 0 calc(var(--space) * 1.5);
+}
+
+.cat-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: var(--pad-in);
+    border: 1px solid var(--line);
+    border-radius: var(--r-box);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    text-decoration: none;
+}
+
+.cat-tile:hover {
+    border-color: var(--accent);
+}
+
+.cat-tile.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.cat-ico {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    flex-shrink: 0;
+    border-radius: var(--r-ctl);
+    background: var(--pastel);
+    color: var(--accent-text);
+}
+
+.cat-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cat-count {
+    padding-right: 0.6rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* Quick status tabs and result line */
+
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 var(--space);
+}
+
+.tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+
+.tab span {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.tab:hover {
+    border-color: var(--accent);
+}
+
+.tab.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-weight: 600;
+}
+
+.result-count {
+    margin: 0 0 0.6rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+
+/* Sign up page */
+
+.signup-box {
+    flex: 1 1 460px;
+    max-width: 540px;
+}
+
+.switch {
+    display: flex;
+    margin: 0 0 var(--space);
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+}
+
+.switch a {
+    flex: 1;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.switch a.on {
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    color: var(--accent-text);
+}
+
+.stack-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.9rem;
+}
+
+.stack-form .field {
+    margin-bottom: 0.9rem;
+}
+
+.stack-form .field.wide,
+.stack-form > .errorlist,
+.stack-form > .btn {
+    grid-column: 1 / -1;
+}
+
+.stack-form label {
+    display: block;
+    margin: 0 0 0.3rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.stack-form input {
+    display: block;
+    width: 100%;
+}
+
+.stack-form .field small {
+    display: block;
+    margin-top: 0.3rem;
+}
+
+.stack-form .field.has-error input {
+    border-color: var(--error);
+}
+
+.hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.login-switch {
+    margin: var(--space) 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.login-box .msgs {
+    position: static;
+    margin-bottom: 0.75rem;
+}
+
+
 /* Smooth page changes in browsers that support it */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1379,5 +1762,31 @@ a.stat-box[href]:hover {
     .card,
     table {
         box-shadow: none;
+    }
+}
+
+
+@media (max-width: 800px) {
+    .pill-search {
+        flex-direction: column;
+        margin-left: 0;
+        border-radius: var(--r-box);
+    }
+
+    .seg {
+        padding: 0.15rem 0.9rem;
+    }
+
+    .seg + .seg {
+        border-top: 1px solid var(--line);
+        border-left: 0;
+    }
+
+    .pill-search .btn {
+        border-radius: var(--r-ctl);
+    }
+
+    .stack-form {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

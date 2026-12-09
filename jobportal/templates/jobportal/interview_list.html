@@ -1,8 +1,7 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Interviews{% endblock %}
 {% block content %}
-<h2>Interviews</h2>
-
+{% include 'jobportal/_page_hero.html' with title='Interviews' subtitle='Schedule, confirm, and evaluate interviews.' %}
 <form method="get" class="bar">
   <input type="text" name="q" value="{{ query }}" placeholder="Search by applicant, number, or interviewer">
   <select name="status">

@@ -1,8 +1,7 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Job categories{% endblock %}
 {% block content %}
-<h2>Job categories</h2>
-
+{% include 'jobportal/_page_hero.html' with title='Job categories' subtitle='Group job posts so applicants can find them faster.' %}
 <form method="get" class="bar">
   <input type="text" name="q" value="{{ query }}" placeholder="Search by name">
   <select name="status">

@@ -1,8 +1,7 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Shortlist{% endblock %}
 {% block content %}
-<h2>Shortlisted applicants</h2>
-
+{% include 'jobportal/_page_hero.html' with title='Shortlisted applicants' subtitle='The top scoring applicants for each job.' %}
 <form method="get" class="bar">
   <select name="job">
     <option value="">All jobs</option>

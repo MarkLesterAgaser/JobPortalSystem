@@ -1,8 +1,7 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Applications{% endblock %}
 {% block content %}
-<h2>Applications</h2>
-
+{% include 'jobportal/_page_hero.html' with title='Applications' subtitle='See who applied and move each one through screening.' %}
 <form method="get" class="bar">
   <input type="text" name="q" value="{{ query }}" placeholder="Search by number, applicant, or job">
   <select name="job">

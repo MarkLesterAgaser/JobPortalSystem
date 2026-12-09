@@ -1,6 +1,7 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views
+from . import accounts, portal
 
 urlpatterns = [
     path('', views.landing, name='home'),
@@ -22,7 +23,7 @@ urlpatterns = [
     path('categories/add/', views.category_add, name='category_add'),
     path('categories/<int:pk>/edit/', views.category_edit, name='category_edit'),
     path('categories/<int:pk>/toggle/', views.category_toggle, name='category_toggle'),
-    path('jobs/', views.jobpost_list, name='jobpost_list'),
+    path('jobs/', portal.jobpost_list, name='jobpost_list'),
     path('jobs/add/', views.jobpost_add, name='jobpost_add'),
     path('jobs/<int:pk>/edit/', views.jobpost_edit, name='jobpost_edit'),
     path('jobs/<int:pk>/delete/', views.jobpost_delete, name='jobpost_delete'),
@@ -32,7 +33,7 @@ urlpatterns = [
     path('jobs/<int:pk>/close/', views.jobpost_set_status, {'action': 'close'}, name='jobpost_close'),
     path('jobs/<int:pk>/fill/', views.jobpost_set_status, {'action': 'fill'}, name='jobpost_fill'),
     path('jobs/<int:pk>/reopen/', views.jobpost_set_status, {'action': 'reopen'}, name='jobpost_reopen'),
-    path('browse/', views.job_search, name='job_search'),
+    path('browse/', portal.job_search, name='job_search'),
     path('jobs/<int:pk>/apply/', views.job_apply, name='job_apply'),
     path('applications/<int:pk>/confirmation/', views.application_confirmation, name='application_confirmation'),
     path('applicants/<int:pk>/applications/', views.applicant_applications, name='applicant_applications'),
@@ -79,4 +80,6 @@ urlpatterns = [
     path('applicants/<int:pk>/skills/', views.applicant_skills, name='applicant_skills'),
     path('applicants/<int:pk>/resume/', views.applicant_resume, name='applicant_resume'),
     path('applicants/<int:pk>/resume/delete/', views.applicant_resume_delete, name='applicant_resume_delete'),
+    path('signup/', accounts.signup, name='signup'),
+    path('signup/employer/', accounts.signup_employer, name='signup_employer'),
 ]

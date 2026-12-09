@@ -15,8 +15,8 @@
       document.documentElement.dataset.theme = theme;
     })();
   </script>
-  <link rel="stylesheet" href="{% static 'jobportal/style.css' %}">
-  <script src="{% static 'jobportal/app.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static 'jobportal/style.css' %}?v=4">
+  <script src="{% static 'jobportal/app.js' %}?v=4" defer></script>
 </head>
 <body class="login-page">
   <div class="login-bg" aria-hidden="true"></div>
@@ -29,6 +29,13 @@
         <h1>Job Portal</h1>
       </div>
       <p class="login-lead">Log in to continue.</p>
+      {% if messages %}
+      <div class="msgs">
+        {% for message in messages %}
+        <div class="msg {{ message.tags }}"><span class="msg-text">{{ message }}</span></div>
+        {% endfor %}
+      </div>
+      {% endif %}
       <form method="post">
         {% csrf_token %}
         {{ form.non_field_errors }}
@@ -42,6 +49,9 @@
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit" class="btn">Log in</button>
       </form>
+      {% url 'signup' as signup_url %}{% if signup_url %}
+      <p class="login-switch">New here? <a href="{{ signup_url }}">Create an account</a></p>
+      {% endif %}
     </div>
 
     <aside class="demo-box">

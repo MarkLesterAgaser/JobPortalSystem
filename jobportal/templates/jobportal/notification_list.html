@@ -1,8 +1,7 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Notifications{% endblock %}
 {% block content %}
-<h2>Notifications</h2>
-
+{% include 'jobportal/_page_hero.html' with title='Notifications' subtitle='Updates sent to applicants about their applications.' %}
 <form method="get" class="bar">
   {% if user_role != 'applicant' %}
   <select name="applicant">

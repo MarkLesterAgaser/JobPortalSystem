@@ -541,3 +541,49 @@ class UserCreateForm(forms.Form):
             elif User.objects.filter(email__iexact=email).exists():
                 self.add_error('email', 'Another login already uses this email.')
         return cleaned
+
+
+# ---------- JOB POST FORM WITH A NEW CATEGORY BOX ----------
+# This replaces JobPostForm for every page that uses it. Posters pick a category,
+# or type a new one when the list does not have it.
+_BaseJobPostForm = JobPostForm
+
+
+class JobPostForm(_BaseJobPostForm):
+    new_category = forms.CharField(
+        required=False,
+        max_length=100,
+        label='Or add a new category',
+        help_text='Not in the list? Type it here. Leave this empty to use the category above.',
+    )
+
+    field_order = [
+        'employer', 'category', 'new_category', 'title', 'description',
+        'employment_type', 'location', 'salary_min', 'salary_max', 'vacancies',
+        'required_experience', 'education_requirement', 'application_deadline', 'status',
+    ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['category'].required = False
+
+    def clean(self):
+        cleaned = super().clean()
+        name = ' '.join((cleaned.get('new_category') or '').split())
+        cleaned['new_category'] = name
+        if name:
+            existing = JobCategory.objects.filter(name__iexact=name).first()
+            if existing and not existing.is_active:
+                self.add_error('new_category', 'This category exists but is turned off. Ask an admin to turn it on.')
+        elif not cleaned.get('category'):
+            self.add_error('category', 'Select a category or type a new one.')
+        return cleaned
+
+    def save(self, commit=True):
+        name = self.cleaned_data.get('new_category', '')
+        if name:
+            category = JobCategory.objects.filter(name__iexact=name).first()
+            if category is None:
+                category = JobCategory.objects.create(name=name)
+            self.instance.category = category
+        return super().save(commit=commit)

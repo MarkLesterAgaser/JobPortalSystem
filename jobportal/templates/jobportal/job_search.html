@@ -1,37 +1,95 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Browse jobs{% endblock %}
 {% block content %}
-<h2>Browse jobs</h2>
+<datalist id="job-suggestions">{% for s in suggestions %}<option value="{{ s }}">{% endfor %}</datalist>
+<datalist id="location-suggestions">{% for l in location_options %}<option value="{{ l }}">{% endfor %}</datalist>
 
-<form method="get" class="bar">
-  <input type="text" name="q" value="{{ query }}" placeholder="Title, keyword, or company">
-  <select name="category">
-    <option value="">All categories</option>
-    {% for c in categories %}
-    <option value="{{ c.pk }}" {% if category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
-    {% endfor %}
-  </select>
-  <select name="employer">
-    <option value="">All employers</option>
-    {% for e in employers %}
-    <option value="{{ e.pk }}" {% if employer == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.company_name }}</option>
-    {% endfor %}
-  </select>
-  <select name="employment_type">
-    <option value="">All types</option>
-    {% for value, label in type_choices %}
-    <option value="{{ value }}" {% if employment_type == value %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}
-  </select>
-  <input type="text" name="location" value="{{ location }}" placeholder="Location">
-  <input type="text" name="skill" value="{{ skill }}" placeholder="Skill">
-  <input type="number" name="min_salary" value="{{ min_salary }}" min="0" placeholder="Minimum salary">
-  <input type="number" name="max_salary" value="{{ max_salary }}" min="0" placeholder="Maximum salary">
-  <label>Posted from <input type="date" name="date_from" value="{{ date_from }}"></label>
-  <label>To <input type="date" name="date_to" value="{{ date_to }}"></label>
-  <button class="btn" type="submit">Search</button>
-  <a class="btn gray" href="{% url 'job_search' %}">Reset</a>
+<form method="get" class="search-form">
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+
+  <section class="hero">
+    <div class="hero-text">
+      <h2>{{ open_total }} job{{ open_total|pluralize }} open now</h2>
+      <p>Get hired by top companies</p>
+    </div>
+    <div class="pill-search">
+      <label class="seg grow"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" name="q" value="{{ query }}" list="job-suggestions" placeholder="Search by skills, company or job title" autocomplete="off" aria-label="Search by skills, company or job title">
+      </label>
+      <label class="seg"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>
+        <input type="text" name="location" value="{{ location }}" list="location-suggestions" placeholder="Location" autocomplete="off" aria-label="Location">
+      </label>
+      <label class="seg"><svg class="ico" aria-hidden="true"><use href="#i-briefcase"/></svg>
+        <select name="experience" aria-label="Experience">
+          <option value="">Experience</option>
+          {% for e in experience_options %}
+          <option value="{{ e }}" {% if experience == e %}selected{% endif %}>{{ e }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="btn">Search</button>
+    </div>
+  </section>
+
+  <details class="more-filters"{% if advanced_open %} open{% endif %}>
+    <summary>More filters</summary>
+    <div class="filters-grid">
+      <label>Employer
+        <select name="employer">
+          <option value="">All employers</option>
+          {% for e in employers %}
+          <option value="{{ e.pk }}" {% if employer == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.company_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Employment type
+        <select name="employment_type">
+          <option value="">All types</option>
+          {% for value, label in type_choices %}
+          <option value="{{ value }}" {% if employment_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Skill
+        <input type="text" name="skill" value="{{ skill }}" placeholder="For example Python">
+      </label>
+      <label>Minimum salary
+        <input type="number" name="min_salary" value="{{ min_salary }}" min="0" placeholder="PHP">
+      </label>
+      <label>Maximum salary
+        <input type="number" name="max_salary" value="{{ max_salary }}" min="0" placeholder="PHP">
+      </label>
+      <label>Posted from
+        <input type="date" name="date_from" value="{{ date_from }}">
+      </label>
+      <label>Posted to
+        <input type="date" name="date_to" value="{{ date_to }}">
+      </label>
+    </div>
+  </details>
 </form>
+
+<section class="cats">
+  <h3>Popular categories</h3>
+  <div class="cat-grid">
+    <a class="cat-tile{% if not category %} active{% endif %}" href="{{ all_url }}">
+      <span class="cat-ico"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg></span>
+      <span class="cat-name">All categories</span>
+    </a>
+    {% for c in category_tiles %}
+    <a class="cat-tile{% if c.active %} active{% endif %}" href="{{ c.url }}">
+      <span class="cat-ico"><svg class="ico" aria-hidden="true"><use href="#i-{{ c.icon }}"/></svg></span>
+      <span class="cat-name">{{ c.name }}</span>
+      <span class="cat-count">{{ c.count }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<p class="result-count">
+  Showing {{ result_total }} of {{ open_total }} open job{{ open_total|pluralize }}.
+  {% if has_filters %}<a href="{% url 'job_search' %}">Clear all</a>{% endif %}
+</p>
 
 <table>
   <tr>
@@ -50,7 +108,7 @@
       PHP {{ j.salary_min|default_if_none:"0"|floatformat:0 }} to {{ j.salary_max|default_if_none:"open"|floatformat:0 }}
       {% else %}Not stated{% endif %}
     </td>
-    <td>{{ j.application_deadline }}</td>
+    <td>{{ j.application_deadline|date:"M j, Y" }}</td>
   </tr>
   {% empty %}
   <tr><td colspan="7">No open jobs match your search.</td></tr>
