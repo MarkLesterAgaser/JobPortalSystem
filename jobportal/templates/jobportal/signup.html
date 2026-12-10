@@ -1,10 +1,10 @@
-{% load static %}<!DOCTYPE html>
+{% load assets %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Create an account</title>
+  <title>Create an account | The Employed Kitty</title>
   <script>
     (function () {
       var theme = null;
@@ -15,8 +15,9 @@
       document.documentElement.dataset.theme = theme;
     })();
   </script>
-  <link rel="stylesheet" href="{% static 'jobportal/style.css' %}?v=4">
-  <script src="{% static 'jobportal/app.js' %}?v=4" defer></script>
+  <link rel="icon" type="image/svg+xml" href="{% asset 'jobportal/logo.svg' %}">
+  <link rel="stylesheet" href="{% asset 'jobportal/style.css' %}">
+  <script src="{% asset 'jobportal/app.js' %}" defer></script>
 </head>
 <body class="login-page">
   <div class="login-bg" aria-hidden="true"></div>
@@ -24,9 +25,13 @@
   <div class="login-wrap">
     <div class="login-box signup-box">
       <div class="login-brand">
-        <span class="logo-mark"></span>
-        <h1>Create an account</h1>
+        <img class="brand-logo" src="{% asset 'jobportal/logo.svg' %}" alt="" width="48" height="48">
+        <div>
+          <div class="brand-title">The Employed Kitty</div>
+          <p class="brand-sub">Job Portal</p>
+        </div>
       </div>
+      <h1 class="signup-title">Create an account</h1>
       <p class="login-lead">
         {% if kind == 'employer' %}Register your company to post jobs.{% else %}Sign up to apply for jobs and track your applications.{% endif %}
       </p>

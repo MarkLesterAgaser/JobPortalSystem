@@ -42,7 +42,7 @@
     <td><a href="{% url 'application_detail' a.pk %}">View</a></td>
   </tr>
   {% empty %}
-  <tr><td colspan="8">No applications found.</td></tr>
+  <tr><td colspan="8"><span class="empty"><svg class="ico" aria-hidden="true"><use href="#i-cat"/></svg>No applications yet. The kitty is keeping watch.</span></td></tr>
   {% endfor %}
 </table>
 {% endblock %}

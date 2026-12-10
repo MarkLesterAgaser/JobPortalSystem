@@ -1,7 +1,7 @@
 {% extends 'jobportal/base.html' %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-{% include 'jobportal/_page_hero.html' with title='Dashboard' subtitle='A quick look at jobs, applicants, and hiring.' %}
+{% include 'jobportal/_page_hero.html' with title='Dashboard' subtitle='Welcome back. Here is how things look today.' show_logo=True %}
 
 <div class="stat-grid">
   <a class="stat-box" {% if 'employer_list' in can_open %}href="{% url 'employer_list' %}"{% endif %}><strong>{{ employer_total }}</strong><span>Active employers</span></a>

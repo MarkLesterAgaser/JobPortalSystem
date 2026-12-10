@@ -1,10 +1,10 @@
-{% load static %}<!DOCTYPE html>
+{% load assets %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Log in</title>
+  <title>Log in | The Employed Kitty</title>
   <script>
     (function () {
       var theme = null;
@@ -15,8 +15,9 @@
       document.documentElement.dataset.theme = theme;
     })();
   </script>
-  <link rel="stylesheet" href="{% static 'jobportal/style.css' %}?v=4">
-  <script src="{% static 'jobportal/app.js' %}?v=4" defer></script>
+  <link rel="icon" type="image/svg+xml" href="{% asset 'jobportal/logo.svg' %}">
+  <link rel="stylesheet" href="{% asset 'jobportal/style.css' %}">
+  <script src="{% asset 'jobportal/app.js' %}" defer></script>
 </head>
 <body class="login-page">
   <div class="login-bg" aria-hidden="true"></div>
@@ -25,8 +26,11 @@
 
     <div class="login-box">
       <div class="login-brand">
-        <span class="logo-mark"></span>
-        <h1>Job Portal</h1>
+        <img class="brand-logo" src="{% asset 'jobportal/logo.svg' %}" alt="" width="48" height="48">
+        <div>
+          <h1>The Employed Kitty</h1>
+          <p class="brand-sub">Job Portal</p>
+        </div>
       </div>
       <p class="login-lead">Log in to continue.</p>
       {% if messages %}

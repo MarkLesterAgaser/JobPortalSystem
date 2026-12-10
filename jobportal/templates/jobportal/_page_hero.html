@@ -1,6 +1,7 @@
-<section class="hero">
+{% load assets %}<section class="hero">
   <div class="hero-text">
     <h2>{{ title }}</h2>
     {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}
   </div>
+  {% if show_logo %}<img class="hero-logo" src="{% asset 'jobportal/logo.svg' %}" alt="" width="72" height="72">{% endif %}
 </section>
