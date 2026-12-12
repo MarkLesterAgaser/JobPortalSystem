@@ -1,0 +1,266 @@
+/* ==========================================================================
+   JobPortalSystem — Requested UI Updates Only
+   1. Hover / focus action hint tooltips (data-hint)
+   2. Pastel-header Job Cards grid (.job-cards-grid / .job-card-v7)
+   3. Non-obstructing bottom-right pop-ups / flash message toasts
+   Does NOT touch existing logos, sidebar, navbar, or backend logic.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Hover / Focus Action Hint Tooltips (data-hint)
+   -------------------------------------------------------------------------- */
+.v7-tooltip {
+  position: fixed;
+  z-index: 1080;
+  max-width: 260px;
+  padding: 0.42rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #be185d;
+  background-color: #fce7ef;
+  border: 1px solid #f4a8c7;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.v7-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   2. Pastel-Header Job Cards Grid (Browse Jobs / Job Listings)
+   -------------------------------------------------------------------------- */
+.job-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.15rem;
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.job-card-v7 {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 0.55rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.job-card-v7:hover {
+  transform: translateY(-3px);
+  border-color: #f4a8c7;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.job-card-v7__top {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 185px;
+  padding: 0.95rem 1rem;
+  border-radius: 13px;
+  background-color: #fdf2f6;
+}
+
+.job-card-v7:nth-child(6n + 1) .job-card-v7__top {
+  background-color: #fdf2f6; /* Soft blush */
+}
+.job-card-v7:nth-child(6n + 2) .job-card-v7__top {
+  background-color: #fff3e8; /* Soft peach */
+}
+.job-card-v7:nth-child(6n + 3) .job-card-v7__top {
+  background-color: #eafaf1; /* Soft mint */
+}
+.job-card-v7:nth-child(6n + 4) .job-card-v7__top {
+  background-color: #f3effd; /* Soft lavender */
+}
+.job-card-v7:nth-child(6n + 5) .job-card-v7__top {
+  background-color: #eef7ff; /* Soft sky */
+}
+.job-card-v7:nth-child(6n + 6) .job-card-v7__top {
+  background-color: #f4f6f8; /* Soft slate */
+}
+
+.job-card-v7__meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.job-card-v7__date {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #0f172a;
+  background: #ffffff;
+  border-radius: 9999px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.job-card-v7__header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.job-card-v7__company {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.2rem;
+}
+
+.job-card-v7__title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.job-card-v7__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.job-card-v7__title a:hover {
+  color: #be185d;
+}
+
+.job-card-v7__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: #be185d;
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.job-card-v7__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  margin-top: auto;
+}
+
+.job-card-v7__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.job-card-v7__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.75rem 0.5rem;
+}
+
+.job-card-v7__salary {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.job-card-v7__location {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 0.15rem;
+}
+
+.job-card-v7__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.44rem 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff !important;
+  background-color: #be185d;
+  border: 1px solid #be185d;
+  border-radius: 9999px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.job-card-v7__btn:hover {
+  background-color: #e11d68;
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. Non-Obstructing Action Pop-ups / Flash Message Toasts
+   Docks floating pop-ups cleanly at bottom-right (never covering Shortlist
+   or other top action buttons) with click-through wrapper spacing.
+   -------------------------------------------------------------------------- */
+.v7-toast-container,
+.toast-container,
+.messages-floating,
+.flash-messages--floating {
+  position: fixed !important;
+  top: auto !important;
+  bottom: 1.25rem !important;
+  right: 1.25rem !important;
+  left: auto !important;
+  z-index: 1040;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  max-width: min(360px, calc(100vw - 2rem));
+  pointer-events: none !important;
+}
+
+.v7-toast-container > *,
+.toast-container > *,
+.messages-floating > *,
+.flash-messages--floating > * {
+  pointer-events: auto;
+  width: 100%;
+  margin: 0;
+  border-radius: 10px;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.v7-toast-is-dismissing {
+  opacity: 0 !important;
+  transform: translateY(8px) !important;
+  pointer-events: none !important;
+}
