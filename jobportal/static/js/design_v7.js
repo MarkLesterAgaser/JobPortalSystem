@@ -1,16 +1,42 @@
 /* ==========================================================================
    JobPortalSystem — Design v7 Interactive Controller
-   Handles reusable confirmation modals (replacing window.confirm) & KPI cards.
+   1. Reusable confirmation modals (replacing window.confirm)
+   2. Clickable KPI cards
+   3. Whole-number (step="1") spinner normalization on numeric inputs
+   4. Accessible hover & focus action hint tooltips (data-hint)
    ========================================================================== */
 
 (function () {
   "use strict";
 
   document.addEventListener("DOMContentLoaded", function () {
+    initIntegerNumberInputs();
     initConfirmationModal();
     initClickableKpiCards();
+    initActionHints();
   });
 
+  /* ------------------------------------------------------------------------
+     1. Ensure numeric spinner arrows step by 1 instead of 0.01 decimals
+     ------------------------------------------------------------------------ */
+  function initIntegerNumberInputs() {
+    var numberInputs = document.querySelectorAll('input[type="number"]');
+    numberInputs.forEach(function (input) {
+      if (input.hasAttribute("data-allow-decimal")) return;
+
+      var step = (input.getAttribute("step") || "").trim().toLowerCase();
+      if (!step || step === "any" || step === "0.01" || step === "0.1" || step === "0.001") {
+        input.setAttribute("step", "1");
+      }
+      if (!input.hasAttribute("inputmode")) {
+        input.setAttribute("inputmode", "numeric");
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Reusable Custom Confirmation Modal
+     ------------------------------------------------------------------------ */
   function initConfirmationModal() {
     var backdrop = document.getElementById("v7ConfirmBackdrop");
     if (!backdrop) return;
@@ -73,12 +99,9 @@
       }
     });
 
-    // Delegate clicks on elements with [data-confirm]
     document.addEventListener("click", function (e) {
       var trigger = e.target.closest("[data-confirm]");
-      if (!trigger) return;
-
-      if (trigger.tagName === "FORM") return;
+      if (!trigger || trigger.tagName === "FORM") return;
 
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -115,7 +138,6 @@
       });
     }, true);
 
-    // Delegate form submissions with [data-confirm]
     document.addEventListener("submit", function (e) {
       var form = e.target;
       if (!form || !form.hasAttribute("data-confirm")) return;
@@ -127,7 +149,6 @@
 
       e.preventDefault();
       e.stopImmediatePropagation();
-      var submitter = e.submitter;
 
       openModal({
         title: form.getAttribute("data-confirm-title") || "Confirm Action",
@@ -136,16 +157,15 @@
         variant: form.getAttribute("data-confirm-variant") || "primary",
         onConfirm: function () {
           form.dataset.v7Confirmed = "true";
-          if (typeof form.requestSubmit === "function") {
-            form.requestSubmit(submitter);
-          } else {
-            form.submit();
-          }
+          form.submit();
         }
       });
     }, true);
   }
 
+  /* ------------------------------------------------------------------------
+     3. Clickable Dashboard KPI Cards
+     ------------------------------------------------------------------------ */
   function initClickableKpiCards() {
     var cards = document.querySelectorAll(".kpi-card[data-href]");
     cards.forEach(function (card) {
@@ -166,5 +186,115 @@
         }
       });
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Hover / Focus Action Hint Tooltips
+     ------------------------------------------------------------------------ */
+  function initActionHints() {
+    // Upgrade native title attributes on interactive controls into data-hint
+    var titled = document.querySelectorAll("a[title], button[title], input[title], select[title], [role='button'][title], .kpi-card[title]");
+    titled.forEach(function (el) {
+      var t = (el.getAttribute("title") || "").trim();
+      if (t && !el.hasAttribute("data-hint")) {
+        el.setAttribute("data-hint", t);
+      }
+      el.removeAttribute("title");
+    });
+
+    // Provide helpful default action hints for common buttons/links missing data-hint
+    var fallbackMap = [
+      { match: /^save scores?$/i, hint: "Save these weighted screening scores and recalculate the applicant's total." },
+      { match: /^cancel$/i, hint: "Discard unsaved changes and return to the previous view." },
+      { match: /^details$/i, hint: "Open full job requirements, salary details, and application options." },
+      { match: /^apply( now)?$/i, hint: "Submit an application for this position." },
+      { match: /^shortlist$/i, hint: "Advance this applicant to the shortlisted stage." },
+      { match: /^schedule interview$/i, hint: "Set an interview date, time, and format for this applicant." },
+      { match: /^reject$/i, hint: "Decline this application and update its status to Rejected." },
+      { match: /^hire$/i, hint: "Finalize hiring and mark this applicant as Hired." },
+      { match: /^admin panel$/i, hint: "Open the Django administration interface for system records." },
+      { match: /^change password$/i, hint: "Update your account login password." },
+      { match: /^log out$/i, hint: "Sign out of your current session." }
+    ];
+
+    var clickables = document.querySelectorAll("button, a.btn, a.btn-next-step, a.job-card-v7__btn, input[type='submit']");
+    clickables.forEach(function (el) {
+      if (el.hasAttribute("data-hint")) return;
+      var label = (el.textContent || el.value || "").trim().replace(/\s+/g, " ");
+      if (!label) return;
+      for (var i = 0; i < fallbackMap.length; i++) {
+        if (fallbackMap[i].match.test(label)) {
+          el.setAttribute("data-hint", fallbackMap[i].hint);
+          break;
+        }
+      }
+    });
+
+    var tooltip = document.createElement("div");
+    tooltip.className = "v7-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    document.body.appendChild(tooltip);
+
+    var activeTarget = null;
+
+    function positionTooltip(target) {
+      var rect = target.getBoundingClientRect();
+      var tipRect = tooltip.getBoundingClientRect();
+      var gap = 8;
+
+      var top = rect.top - tipRect.height - gap;
+      if (top < 8) {
+        top = rect.bottom + gap;
+      }
+
+      var left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+      var maxLeft = window.innerWidth - tipRect.width - 10;
+      left = Math.max(10, Math.min(left, maxLeft));
+
+      tooltip.style.top = Math.round(top) + "px";
+      tooltip.style.left = Math.round(left) + "px";
+    }
+
+    function showTooltip(target) {
+      var text = (target.getAttribute("data-hint") || "").trim();
+      if (!text) return;
+      activeTarget = target;
+      tooltip.textContent = text;
+      tooltip.classList.add("is-visible");
+      positionTooltip(target);
+    }
+
+    function hideTooltip() {
+      activeTarget = null;
+      tooltip.classList.remove("is-visible");
+    }
+
+    document.addEventListener("mouseover", function (e) {
+      var target = e.target.closest("[data-hint]");
+      if (!target) return;
+      if (target !== activeTarget) {
+        showTooltip(target);
+      }
+    });
+
+    document.addEventListener("mouseout", function (e) {
+      if (!activeTarget) return;
+      var related = e.relatedTarget ? e.relatedTarget.closest("[data-hint]") : null;
+      if (related !== activeTarget) {
+        hideTooltip();
+      }
+    });
+
+    document.addEventListener("focusin", function (e) {
+      var target = e.target.closest("[data-hint]");
+      if (target) showTooltip(target);
+    });
+
+    document.addEventListener("focusout", function () {
+      hideTooltip();
+    });
+
+    window.addEventListener("scroll", hideTooltip, true);
+    window.addEventListener("resize", hideTooltip);
   }
 })();

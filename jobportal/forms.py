@@ -100,6 +100,9 @@ class JobPostForm(forms.ModelForm):
         self.fields['employer'].empty_label = 'Select an employer'
         self.fields['category'].empty_label = 'Select a category'
         self.fields.pop('status')
+        for name in ('salary_min', 'salary_max', 'vacancies'):
+            if name in self.fields:
+                self.fields[name].widget.attrs.update({'step': '1', 'inputmode': 'numeric'})
 
     def clean_vacancies(self):
         vacancies = self.cleaned_data['vacancies']
@@ -366,7 +369,7 @@ class ScreeningScoreForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for name, limit in SCORE_LIMITS.items():
             self.fields[name].help_text = f'Enter 0 to {limit}.'
-            self.fields[name].widget.attrs.update({'min': 0, 'max': limit})
+            self.fields[name].widget.attrs.update({'min': 0, 'max': limit, 'step': '1', 'inputmode': 'numeric'})
 
     def clean(self):
         cleaned = super().clean()
@@ -463,7 +466,7 @@ class EvaluationForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for name in EVALUATION_FIELDS:
             self.fields[name].help_text = f'Enter 0 to {EVALUATION_MAX}.'
-            self.fields[name].widget.attrs.update({'min': 0, 'max': EVALUATION_MAX})
+            self.fields[name].widget.attrs.update({'min': 0, 'max': EVALUATION_MAX, 'step': '1', 'inputmode': 'numeric'})
         self.fields['overall_notes'].required = True
 
     def clean(self):
@@ -488,6 +491,10 @@ class HiringForm(forms.ModelForm):
             'start_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'remarks': forms.Textarea(attrs={'rows': 3}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['salary'].widget.attrs.update({'step': '1', 'inputmode': 'numeric', 'min': 1})
 
     def clean_salary(self):
         salary = self.cleaned_data['salary']

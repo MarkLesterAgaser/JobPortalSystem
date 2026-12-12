@@ -27,7 +27,7 @@
           {% endfor %}
         </select>
       </label>
-      <button type="submit" class="btn">Search</button>
+      <button type="submit" class="btn" data-hint="Search open jobs using the selected title, location, experience, and filter criteria.">Search</button>
     </div>
   </section>
 
@@ -54,10 +54,10 @@
         <input type="text" name="skill" value="{{ skill }}" placeholder="For example Python">
       </label>
       <label>Minimum salary
-        <input type="number" name="min_salary" value="{{ min_salary }}" min="0" placeholder="PHP">
+        <input type="number" name="min_salary" value="{{ min_salary }}" min="0" step="1" placeholder="PHP">
       </label>
       <label>Maximum salary
-        <input type="number" name="max_salary" value="{{ max_salary }}" min="0" placeholder="PHP">
+        <input type="number" name="max_salary" value="{{ max_salary }}" min="0" step="1" placeholder="PHP">
       </label>
       <label>Posted from
         <input type="date" name="date_from" value="{{ date_from }}">
@@ -91,27 +91,11 @@
   {% if has_filters %}<a href="{% url 'job_search' %}">Clear all</a>{% endif %}
 </p>
 
-<table class="table-v7">
-  <tr>
-    <th>Title</th><th>Employer</th><th>Category</th><th>Location</th>
-    <th>Type</th><th>Salary</th><th>Deadline</th>
-  </tr>
+<div class="job-cards-grid">
   {% for j in jobs %}
-  <tr>
-    <td><a href="{% url 'jobpost_detail' j.pk %}">{{ j.title }}</a></td>
-    <td>{{ j.employer.company_name }}</td>
-    <td>{{ j.category.name|default:"None" }}</td>
-    <td>{{ j.location }}</td>
-    <td>{{ j.get_employment_type_display }}</td>
-    <td>
-      {% if j.salary_min or j.salary_max %}
-      PHP {{ j.salary_min|default_if_none:"0"|floatformat:0 }} to {{ j.salary_max|default_if_none:"open"|floatformat:0 }}
-      {% else %}Not stated{% endif %}
-    </td>
-    <td>{{ j.application_deadline|date:"M j, Y" }}</td>
-  </tr>
+    {% include 'partials/job_card.html' with job=j only %}
   {% empty %}
-  <tr><td colspan="7"><span class="empty"><svg class="ico" aria-hidden="true"><use href="#i-cat"/></svg>No open jobs match your search. The kitty looked everywhere.</span></td></tr>
+  <span class="empty"><svg class="ico" aria-hidden="true"><use href="#i-cat"/></svg>No open jobs match your search. The kitty looked everywhere.</span>
   {% endfor %}
-</table>
+</div>
 {% endblock %}

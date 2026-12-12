@@ -1,0 +1,69 @@
+{# Reusable pastel-header job card for Design v7 #}
+<article class="job-card-v7">
+  <div class="job-card-v7__top">
+    <div class="job-card-v7__meta-row">
+      <span class="job-card-v7__date">
+        {% if job.created_at %}{{ job.created_at|date:"j M, Y" }}{% else %}Active Post{% endif %}
+      </span>
+      {% if job.status %}
+        <span class="status-pill status-pill--{{ job.status|lower }}">{{ job.get_status_display|default:job.status }}</span>
+      {% endif %}
+    </div>
+
+    <div class="job-card-v7__header-row">
+      <div>
+        <span class="job-card-v7__company">
+          {% if job.employer %}{{ job.employer.company_name }}{% else %}Employer{% endif %}
+        </span>
+        <h3 class="job-card-v7__title">
+          <a href="{% url 'jobpost_detail' job.pk %}" data-hint="Open full job details and application options for {{ job.title }}.">
+            {{ job.title }}
+          </a>
+        </h3>
+      </div>
+      <span class="job-card-v7__avatar" aria-hidden="true">
+        {% if job.employer %}{{ job.employer.company_name|slice:":1"|upper }}{% else %}J{% endif %}
+      </span>
+    </div>
+
+    <div class="job-card-v7__tags">
+      {% if job.get_employment_type_display %}
+        <span class="job-card-v7__tag">{{ job.get_employment_type_display }}</span>
+      {% endif %}
+      {% if job.category %}
+        <span class="job-card-v7__tag">{{ job.category.name }}</span>
+      {% endif %}
+      {% if job.location %}
+        <span class="job-card-v7__tag">{{ job.location }}</span>
+      {% endif %}
+      {% if job.vacancies %}
+        <span class="job-card-v7__tag">{{ job.vacancies }} slot{{ job.vacancies|pluralize }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="job-card-v7__footer">
+    <div>
+      <div class="job-card-v7__salary">
+        {% if job.salary_min and job.salary_max %}
+          &#8369;{{ job.salary_min|floatformat:0 }} &ndash; &#8369;{{ job.salary_max|floatformat:0 }}
+        {% elif job.salary_min %}
+          From &#8369;{{ job.salary_min|floatformat:0 }}
+        {% elif job.salary_max %}
+          Up to &#8369;{{ job.salary_max|floatformat:0 }}
+        {% else %}
+          Competitive
+        {% endif %}
+      </div>
+      <div class="job-card-v7__location">
+        {{ job.location|default:"On-site / Flexible" }}
+      </div>
+    </div>
+
+    <a href="{% url 'jobpost_detail' job.pk %}"
+       class="job-card-v7__btn"
+       data-hint="Open full details, requirements, and application actions for {{ job.title }}.">
+      Details
+    </a>
+  </div>
+</article>

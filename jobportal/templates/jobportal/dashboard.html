@@ -4,14 +4,14 @@
 {% include 'jobportal/_page_hero.html' with title='Dashboard' subtitle='Welcome back. Here is how things look today.' show_logo=True %}
 
 <div class="stat-grid">
-  <a class="stat-box kpi-card" {% if 'employer_list' in can_open %}href="{% url 'employer_list' %}"{% endif %}><strong>{{ employer_total }}</strong><span>Active employers</span></a>
-  <a class="stat-box kpi-card" {% if 'job_search' in can_open %}href="{% url 'job_search' %}"{% endif %}><strong>{{ open_job_total }}</strong><span>Open jobs</span></a>
-  <a class="stat-box kpi-card" {% if 'applicant_list' in can_open %}href="{% url 'applicant_list' %}"{% endif %}><strong>{{ applicant_total }}</strong><span>Active applicants</span></a>
-  <a class="stat-box kpi-card" {% if 'application_list' in can_open %}href="{% url 'application_list' %}"{% endif %}><strong>{{ application_total }}</strong><span>Applications</span></a>
-  <a class="stat-box kpi-card" {% if 'application_list' in can_open %}href="{% url 'application_list' %}?status=submitted"{% endif %}><strong>{{ awaiting_review }}</strong><span>Awaiting review</span></a>
-  <a class="stat-box kpi-card" {% if 'interview_list' in can_open %}href="{% url 'interview_list' %}"{% endif %}><strong>{{ interview_total }}</strong><span>Interviews</span></a>
-  <a class="stat-box kpi-card" {% if 'hiring_list' in can_open %}href="{% url 'hiring_list' %}"{% endif %}><strong>{{ hire_total }}</strong><span>Hires</span></a>
-  <a class="stat-box kpi-card" {% if 'notification_list' in can_open %}href="{% url 'notification_list' %}?status=unread"{% endif %}><strong>{{ unread_total }}</strong><span>Unread notifications</span></a>
+  <a class="stat-box kpi-card" data-hint="View the employer directory and active employer accounts." {% if 'employer_list' in can_open %}href="{% url 'employer_list' %}"{% endif %}><strong>{{ employer_total }}</strong><span>Active employers</span></a>
+  <a class="stat-box kpi-card" data-hint="Browse all currently open job postings." {% if 'job_search' in can_open %}href="{% url 'job_search' %}"{% endif %}><strong>{{ open_job_total }}</strong><span>Open jobs</span></a>
+  <a class="stat-box kpi-card" data-hint="Open the applicant directory." {% if 'applicant_list' in can_open %}href="{% url 'applicant_list' %}"{% endif %}><strong>{{ applicant_total }}</strong><span>Active applicants</span></a>
+  <a class="stat-box kpi-card" data-hint="Review all job applications." {% if 'application_list' in can_open %}href="{% url 'application_list' %}"{% endif %}><strong>{{ application_total }}</strong><span>Applications</span></a>
+  <a class="stat-box kpi-card" data-hint="Filter applications to those awaiting review." {% if 'application_list' in can_open %}href="{% url 'application_list' %}?status=submitted"{% endif %}><strong>{{ awaiting_review }}</strong><span>Awaiting review</span></a>
+  <a class="stat-box kpi-card" data-hint="View scheduled and pending interviews." {% if 'interview_list' in can_open %}href="{% url 'interview_list' %}"{% endif %}><strong>{{ interview_total }}</strong><span>Interviews</span></a>
+  <a class="stat-box kpi-card" data-hint="Open hiring records and completed placements." {% if 'hiring_list' in can_open %}href="{% url 'hiring_list' %}"{% endif %}><strong>{{ hire_total }}</strong><span>Hires</span></a>
+  <a class="stat-box kpi-card" data-hint="Open unread portal notifications." {% if 'notification_list' in can_open %}href="{% url 'notification_list' %}?status=unread"{% endif %}><strong>{{ unread_total }}</strong><span>Unread notifications</span></a>
 </div>
 
 {% if awaiting_review and 'application_list' in can_open %}
@@ -21,7 +21,7 @@
     <h3 class="next-step-banner__title">Applications are waiting for review</h3>
     <p class="next-step-banner__desc">{{ awaiting_review }} submitted application{{ awaiting_review|pluralize }} need attention.</p>
   </div>
-  <a class="btn-next-step" href="{% url 'application_list' %}?status=submitted">Review applications</a>
+  <a class="btn-next-step" href="{% url 'application_list' %}?status=submitted" data-hint="Review submitted applications that are waiting for screening.">Review applications</a>
 </div>
 {% endif %}
 
