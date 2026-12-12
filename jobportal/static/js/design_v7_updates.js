@@ -1,8 +1,10 @@
 /* ==========================================================================
-   JobPortalSystem — Requested UI Updates Only
+   JobPortalSystem — Requested UI Updates Only (v2)
    1. Whole-number (step="1") spinner stepping on numeric inputs
    2. Hover & focus action hint tooltips (data-hint)
-   3. Non-obstructing bottom-right auto-dismissing pop-ups / flash toasts
+   3. Action pop-ups placed directly below action buttons (e.g. Screen
+      application / Enter scores / Shortlist / Reject) with entrance/exit
+      animation and a decreasing bottom countdown progress bar
    ========================================================================== */
 
 (function () {
@@ -11,7 +13,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     initIntegerNumberInputs();
     initActionHints();
-    initNonBlockingPopups();
+    initActionButtonPopups();
   });
 
   /* ------------------------------------------------------------------------
@@ -46,6 +48,8 @@
     });
 
     var fallbackMap = [
+      { match: /^screen application$/i, hint: "Review applicant qualifications and run weighted screening." },
+      { match: /^enter scores?$/i, hint: "Input or update weighted screening rubric scores." },
       { match: /^save scores?$/i, hint: "Save these weighted screening scores and recalculate the applicant's total." },
       { match: /^cancel$/i, hint: "Discard unsaved changes and return to the previous view." },
       { match: /^details$/i, hint: "Open full job requirements, salary details, and application options." },
@@ -141,10 +145,68 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Non-Obstructing Auto-Dismissing Pop-ups / Flash Message Toasts
+     3. Action Pop-ups Directly Below Action Buttons + Decreasing Progress Bar
      ------------------------------------------------------------------------ */
-  function initNonBlockingPopups() {
+  function initActionButtonPopups() {
     var tracked = new WeakSet();
+
+    // Locate the action button row (e.g. Screen application / Enter scores / Shortlist / Reject)
+    function findActionButtonsAnchor() {
+      var explicit = document.querySelector("[data-v7-popup-anchor], .page-actions, .header-actions, .action-buttons");
+      if (explicit) return explicit;
+
+      var actionPattern = /^(screen application|enter scores?|shortlist|schedule interview|reject|hire|edit job|close job)$/i;
+      var controls = document.querySelectorAll("main button, main a, .content button, .content a, button, a.btn");
+      for (var i = 0; i < controls.length; i++) {
+        // Skip sidebar links
+        if (controls[i].closest("aside, nav, .sidebar")) continue;
+        var text = (controls[i].textContent || "").trim().replace(/\s+/g, " ");
+        if (actionPattern.test(text)) {
+          // Walk up to the row container holding the group of action buttons
+          var parent = controls[i].parentElement;
+          while (parent && parent !== document.body) {
+            var siblingBtns = parent.querySelectorAll("button, a.btn, a[href]");
+            if (siblingBtns.length >= 2) {
+              // If parent sits inside a flex header row (title left, buttons right), insert after the header row
+              var grandParent = parent.parentElement;
+              if (grandParent) {
+                var gpStyle = window.getComputedStyle(grandParent);
+                if (gpStyle.display === "flex" && grandParent.children.length >= 2) {
+                  return grandParent;
+                }
+              }
+              return parent;
+            }
+            parent = parent.parentElement;
+          }
+          return controls[i].parentElement;
+        }
+      }
+      return null;
+    }
+
+    function getOrCreatePopupSlot() {
+      var existingSlot = document.querySelector(".v7-popup-slot");
+      if (existingSlot) return existingSlot;
+
+      var anchor = findActionButtonsAnchor();
+      if (anchor && anchor.parentNode) {
+        var slot = document.createElement("div");
+        slot.className = "v7-popup-slot";
+        slot.setAttribute("aria-live", "polite");
+        anchor.insertAdjacentElement("afterend", slot);
+        return slot;
+      }
+
+      var fallback = document.querySelector(".v7-toast-container");
+      if (!fallback) {
+        fallback = document.createElement("div");
+        fallback.className = "v7-toast-container";
+        fallback.setAttribute("aria-live", "polite");
+        document.body.appendChild(fallback);
+      }
+      return fallback;
+    }
 
     function dismissToast(el) {
       if (!el || el.classList.contains("v7-toast-is-dismissing")) return;
@@ -153,78 +215,105 @@
         if (el && el.parentNode) {
           el.parentNode.removeChild(el);
         }
-      }, 260);
+      }, 250);
     }
 
-    function bindToast(el) {
+    function attachProgressAndTimer(el) {
       if (!el || tracked.has(el)) return;
       if (el.id === "v7ConfirmBackdrop" || el.closest("#v7ConfirmBackdrop")) return;
       tracked.add(el);
 
-      var delay = 4000;
+      el.classList.add("v7-popup-card");
 
+      var isError = el.classList.contains("alert-danger") ||
+                    el.classList.contains("alert-error") ||
+                    el.classList.contains("toast-error");
+      var durationMs = isError ? 7000 : 4500;
+
+      // Add decreasing bottom progress bar if not already present
+      if (!el.querySelector(".v7-popup-progress")) {
+        var progressWrap = document.createElement("div");
+        progressWrap.className = "v7-popup-progress";
+        progressWrap.setAttribute("aria-hidden", "true");
+
+        var progressBar = document.createElement("div");
+        progressBar.className = "v7-popup-progress__bar";
+        progressBar.style.animationDuration = durationMs + "ms";
+
+        progressWrap.appendChild(progressBar);
+        el.appendChild(progressWrap);
+      }
+
+      var remaining = durationMs;
+      var startedAt = Date.now();
       var timer = window.setTimeout(function () {
         dismissToast(el);
-      }, delay);
+      }, remaining);
 
       el.addEventListener("mouseenter", function () {
         window.clearTimeout(timer);
+        remaining = Math.max(400, remaining - (Date.now() - startedAt));
       });
 
       el.addEventListener("mouseleave", function () {
+        startedAt = Date.now();
         timer = window.setTimeout(function () {
           dismissToast(el);
-        }, 2000);
+        }, remaining);
       });
 
       var closeBtns = el.querySelectorAll(".btn-close, .close, [data-dismiss], [data-bs-dismiss], button[aria-label*='Close' i]");
       closeBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
           window.clearTimeout(timer);
           dismissToast(el);
         });
       });
     }
 
-    function scanPopups(root) {
+    function relocateAndEnhancePopups(root) {
       if (!root || !root.querySelectorAll) return;
 
-      var wrappers = root.querySelectorAll(".toast-container, .messages, .flash-messages, [data-toast-container]");
-      wrappers.forEach(function (wrap) {
-        var style = window.getComputedStyle(wrap);
-        if (style.position === "fixed" || style.position === "absolute") {
-          wrap.classList.add("v7-toast-container");
-        }
-      });
+      var candidates = root.querySelectorAll(
+        ".toast, .v7-toast, .toast-container > *, .messages .alert, .flash-messages .alert, .messages > li, .messages > div, [role='status'], [role='alert']"
+      );
 
-      var candidates = root.querySelectorAll(".toast, .v7-toast, .toast-container > *, .messages .alert, .flash-messages .alert, [role='status'], [role='alert']");
+      var slot = null;
       candidates.forEach(function (el) {
         if (el.id === "v7ConfirmBackdrop" || el.closest("#v7ConfirmBackdrop")) return;
-        var style = window.getComputedStyle(el);
-        var parentStyle = el.parentElement ? window.getComputedStyle(el.parentElement) : null;
-        var isFloating = (style.position === "fixed" || style.position === "absolute") ||
-                         (parentStyle && (parentStyle.position === "fixed" || parentStyle.position === "absolute"));
+        if (el.closest("aside, nav, .sidebar")) return;
 
-        if (isFloating) {
-          if (style.position === "fixed" || style.position === "absolute") {
-            el.style.top = "auto";
-            el.style.bottom = "1.25rem";
-            el.style.right = "1.25rem";
-            el.style.left = "auto";
-          }
-          bindToast(el);
+        var text = (el.textContent || "").trim();
+        if (!text) return;
+
+        if (!slot) {
+          slot = getOrCreatePopupSlot();
         }
+
+        // Clear inline fixed top-right coordinates so it sits cleanly below the action buttons
+        el.style.position = "relative";
+        el.style.top = "auto";
+        el.style.right = "auto";
+        el.style.bottom = "auto";
+        el.style.left = "auto";
+
+        if (el.parentElement !== slot) {
+          slot.appendChild(el);
+        }
+
+        attachProgressAndTimer(el);
       });
     }
 
-    scanPopups(document);
+    relocateAndEnhancePopups(document);
 
     if (typeof MutationObserver !== "undefined" && document.body) {
       var observer = new MutationObserver(function (mutations) {
         mutations.forEach(function (m) {
           m.addedNodes.forEach(function (node) {
-            if (node.nodeType === 1) {
-              scanPopups(node.parentElement || document);
+            if (node.nodeType === 1 && !node.classList.contains("v7-tooltip") && !node.classList.contains("v7-popup-slot")) {
+              relocateAndEnhancePopups(node.parentElement || document);
             }
           });
         });

@@ -1,8 +1,10 @@
 /* ==========================================================================
-   JobPortalSystem — Requested UI Updates Only
+   JobPortalSystem — Requested UI Updates Only (v2)
    1. Hover / focus action hint tooltips (data-hint)
    2. Pastel-header Job Cards grid (.job-cards-grid / .job-card-v7)
-   3. Non-obstructing bottom-right pop-ups / flash message toasts
+   3. Action pop-ups placed directly below action buttons, with pop-up
+      entrance/exit animation & decreasing bottom countdown progress bar
+   4. Smooth hover & press animations on buttons
    Does NOT touch existing logos, sidebar, navbar, or backend logic.
    ========================================================================== */
 
@@ -215,52 +217,219 @@
   border-radius: 9999px;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.15s ease, transform 0.12s ease;
-}
-
-.job-card-v7__btn:hover {
-  background-color: #e11d68;
-  transform: translateY(-1px);
-  text-decoration: none;
 }
 
 /* --------------------------------------------------------------------------
-   3. Non-Obstructing Action Pop-ups / Flash Message Toasts
-   Docks floating pop-ups cleanly at bottom-right (never covering Shortlist
-   or other top action buttons) with click-through wrapper spacing.
+   3. Action Pop-ups Directly Below Action Buttons + Entrance/Exit Animation
+      + Decreasing Bottom Countdown Progress Bar
    -------------------------------------------------------------------------- */
-.v7-toast-container,
-.toast-container,
-.messages-floating,
-.flash-messages--floating {
+@keyframes v7PopupEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes v7PopupExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
+@keyframes v7ProgressShrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Slot mounted right beneath the action buttons row (Screen application / Shortlist / etc.) */
+.v7-popup-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  margin-bottom: 0.85rem;
+  width: 100%;
+  z-index: 20;
+}
+
+.v7-popup-slot:empty {
+  display: none;
+  margin: 0;
+}
+
+/* Fallback floating container if a page has no action button row */
+.v7-toast-container {
   position: fixed !important;
-  top: auto !important;
-  bottom: 1.25rem !important;
-  right: 1.25rem !important;
+  top: 4.5rem !important;
+  right: 1.5rem !important;
+  bottom: auto !important;
   left: auto !important;
   z-index: 1040;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 0.55rem;
-  max-width: min(360px, calc(100vw - 2rem));
+  max-width: min(400px, calc(100vw - 2rem));
   pointer-events: none !important;
 }
 
-.v7-toast-container > *,
-.toast-container > *,
-.messages-floating > *,
-.flash-messages--floating > * {
+.v7-popup-card {
+  position: relative;
+  overflow: hidden;
   pointer-events: auto;
-  width: 100%;
-  margin: 0;
+  width: auto;
+  min-width: 260px;
+  max-width: min(460px, 100%);
+  margin: 0 !important;
+  padding: 0.68rem 1rem 0.82rem !important;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #f5c2d7;
+  border-left: 4px solid #e11d68;
   border-radius: 10px;
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
-  transition: opacity 0.24s ease, transform 0.24s ease;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  animation: v7PopupEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.v7-toast-is-dismissing {
-  opacity: 0 !important;
-  transform: translateY(8px) !important;
+.v7-popup-card.alert-danger,
+.v7-popup-card.alert-error,
+.v7-popup-card.toast-error {
+  border-color: #fecaca;
+  border-left-color: #dc2626;
+}
+
+.v7-popup-card.alert-warning,
+.v7-popup-card.toast-warning {
+  border-color: #fde68a;
+  border-left-color: #d97706;
+}
+
+.v7-popup-card.alert-success,
+.v7-popup-card.toast-success {
+  border-color: #f5c2d7;
+  border-left-color: #e11d68;
+}
+
+.v7-popup-card.v7-toast-is-dismissing {
+  animation: v7PopupExit 0.24s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
   pointer-events: none !important;
+}
+
+/* Decreasing progress bar pinned along the bottom edge of the pop-up */
+.v7-popup-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3.5px;
+  background: #fce7ef;
+  overflow: hidden;
+}
+
+.v7-popup-progress__bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #be185d 0%, #e11d68 100%);
+  transform-origin: left center;
+  animation-name: v7ProgressShrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.v7-popup-card.alert-danger .v7-popup-progress,
+.v7-popup-card.alert-error .v7-popup-progress {
+  background: #fee2e2;
+}
+
+.v7-popup-card.alert-danger .v7-popup-progress__bar,
+.v7-popup-card.alert-error .v7-popup-progress__bar {
+  background: #dc2626;
+}
+
+.v7-popup-card.alert-warning .v7-popup-progress {
+  background: #fef3c7;
+}
+
+.v7-popup-card.alert-warning .v7-popup-progress__bar {
+  background: #d97706;
+}
+
+/* Pause shrinking bar while user hovers over the pop-up */
+.v7-popup-card:hover .v7-popup-progress__bar {
+  animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+   4. Smooth Hover & Press Micro-Animations on Buttons
+   -------------------------------------------------------------------------- */
+button:not(.btn-close):not(.close):not([disabled]),
+a.btn:not([disabled]),
+a.btn-next-step,
+a.job-card-v7__btn,
+input[type="submit"]:not([disabled]),
+input[type="button"]:not([disabled]),
+.v7-btn {
+  position: relative;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+button:not(.btn-close):not(.close):not([disabled]):hover,
+a.btn:not([disabled]):hover,
+a.btn-next-step:hover,
+a.job-card-v7__btn:hover,
+input[type="submit"]:not([disabled]):hover,
+input[type="button"]:not([disabled]):hover,
+.v7-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(190, 24, 93, 0.16);
+}
+
+button:not(.btn-close):not(.close):not([disabled]):active,
+a.btn:not([disabled]):active,
+a.btn-next-step:active,
+a.job-card-v7__btn:active,
+input[type="submit"]:not([disabled]):active,
+input[type="button"]:not([disabled]):active,
+.v7-btn:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v7-popup-card,
+  .v7-popup-progress__bar,
+  button,
+  a.btn,
+  a.job-card-v7__btn,
+  input[type="submit"],
+  input[type="button"] {
+    animation: none !important;
+    transition: none !important;
+  }
 }
