@@ -19,7 +19,8 @@
     });
   }
 
-  /* 2. Messages. Success messages close by themselves. Errors stay until you close them. */
+  /* 2. Pop ups. Good news closes by itself. Tips stay a little longer.
+        Problems stay until you close them. Hover pauses the timer. */
   var messageBox = document.querySelector('.msgs');
   document.querySelectorAll('.msg').forEach(function (msg) {
     var timer = null;
@@ -34,7 +35,10 @@
     }
 
     function start() {
-      if (!msg.classList.contains('error')) { timer = setTimeout(dismiss, 7000); }
+      var wait = 0;
+      if (msg.classList.contains('success')) { wait = 8000; }
+      else if (msg.classList.contains('info') || msg.classList.contains('warning')) { wait = 12000; }
+      if (wait) { timer = setTimeout(dismiss, wait); }
     }
 
     var close = msg.querySelector('.msg-close');
@@ -105,4 +109,26 @@
       password.focus();
     });
   });
+
+  /* 7. Page hints sit right under the page title, not above it. */
+  var hints = document.querySelector('.hints');
+  var heading = document.querySelector('main .page-head, main .hero');
+  if (hints && heading) { heading.after(hints); }
+
+  /* 8. When a form has a problem, say so at the top and jump to it. */
+  var errorField = document.querySelector('.field.has-error input, .field.has-error select, .field.has-error textarea');
+  var errorList = document.querySelector('form .errorlist');
+  var target = errorField || errorList;
+  if (target) {
+    var form = target.closest('form');
+    if (form && !form.querySelector('.form-alert')) {
+      var note = document.createElement('div');
+      note.className = 'form-alert';
+      note.setAttribute('role', 'alert');
+      note.textContent = errorField ? 'Please fix the highlighted fields below.' : 'Please read the message below.';
+      form.insertBefore(note, form.firstChild);
+    }
+    if (target.scrollIntoView) { target.scrollIntoView({ block: 'center' }); }
+    if (errorField && errorField.focus) { errorField.focus({ preventScroll: true }); }
+  }
 })();

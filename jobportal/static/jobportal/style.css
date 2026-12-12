@@ -48,6 +48,8 @@
 
     /* Status colors */
     --ok: oklch(58% 0.15 155);
+    --warn: oklch(62% 0.15 70);
+    --warn-soft: oklch(62% 0.15 70 / 0.12);
     --error: oklch(50% 0.2 25);
     --error-soft: oklch(50% 0.2 25 / 0.08);
 
@@ -95,6 +97,8 @@
     --admin-soft: oklch(30% 0.06 285);
 
     --ok: oklch(74% 0.16 155);
+    --warn: oklch(80% 0.14 80);
+    --warn-soft: oklch(80% 0.14 80 / 0.16);
     --error: oklch(72% 0.17 25);
     --error-soft: oklch(72% 0.17 25 / 0.14);
 
@@ -1742,6 +1746,153 @@ p.empty {
     border-radius: 50%;
     object-fit: cover;
     box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line-strong), var(--shadow-2);
+}
+
+
+/* Pop ups. They float at the top right, so you always see them. */
+
+.msgs.toasts {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 200;
+    width: min(26rem, calc(100vw - 2rem));
+    margin: 0;
+    pointer-events: none;
+}
+
+.toast {
+    align-items: flex-start;
+    padding: 0.85rem 0.6rem 0.85rem 0.85rem;
+    border-left-width: 4px;
+    pointer-events: auto;
+}
+
+.toast.warning {
+    border-left-color: var(--warn);
+}
+
+.toast-icon,
+.hint-icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+}
+
+.toast.success .toast-icon,
+.hint.success .hint-icon {
+    background: color-mix(in oklch, var(--ok) 16%, transparent);
+    color: var(--ok);
+}
+
+.toast.error .toast-icon {
+    background: var(--error-soft);
+    color: var(--error);
+}
+
+.toast.warning .toast-icon,
+.hint.warning .hint-icon {
+    background: var(--warn-soft);
+    color: var(--warn);
+}
+
+.toast-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.toast-title {
+    display: block;
+    font-size: 0.9375rem;
+}
+
+.toast-text {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.toast-action {
+    display: inline-block;
+    margin-top: 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+
+/* Hints. A note on the page that says what to do next. */
+
+.hints {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 0 var(--space);
+}
+
+.hint {
+    display: flex;
+    gap: 0.85rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--r-box);
+    background: var(--surface);
+    box-shadow: var(--shadow-1), var(--highlight);
+}
+
+.hint.success {
+    border-left-color: var(--ok);
+}
+
+.hint.warning {
+    border-left-color: var(--warn);
+    background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--surface);
+}
+
+.hint-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.hint-body p {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+}
+
+.hint-body ul {
+    margin: 0.4rem 0 0;
+    padding-left: 1.1rem;
+}
+
+.hint-body li {
+    margin: 0.2rem 0;
+}
+
+.hint-body .btn {
+    margin: 0.6rem 0 0;
+}
+
+
+/* Shown above a form that has errors */
+
+.form-alert {
+    flex: 0 0 100%;
+    margin: 0 0 var(--space);
+    padding: 0.6rem 0.85rem;
+    border: 1px solid color-mix(in oklch, var(--error) 35%, transparent);
+    border-radius: var(--r-ctl);
+    background: var(--error-soft);
+    color: var(--error);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.stack-form .form-alert {
+    grid-column: 1 / -1;
 }
 
 

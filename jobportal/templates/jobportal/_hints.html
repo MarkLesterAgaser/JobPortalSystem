@@ -1,0 +1,21 @@
+{% if hints %}
+<div class="hints">
+  {% for h in hints %}
+  <aside class="hint {{ h.kind }}" role="note">
+    <span class="hint-icon"><svg class="ico" aria-hidden="true"><use href="#i-{{ h.icon }}"/></svg></span>
+    <div class="hint-body">
+      <strong>{{ h.title }}</strong>
+      {% if h.text %}<p>{{ h.text }}</p>{% endif %}
+      {% if h.items %}
+      <ul>
+        {% for i in h.items %}
+        <li>{{ i.text }}{% if i.url %} <a href="{{ i.url }}">{{ i.label }}</a>{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if h.url %}<a class="btn gray" href="{{ h.url }}">{{ h.label }}</a>{% endif %}
+    </div>
+  </aside>
+  {% endfor %}
+</div>
+{% endif %}
