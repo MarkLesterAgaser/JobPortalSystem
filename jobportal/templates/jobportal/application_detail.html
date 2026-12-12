@@ -5,7 +5,7 @@
   <div>
     <a class="crumb" href="{% url 'application_list' %}">Back to applications</a>
     <h2>Application {{ application.application_number }}
-      <span class="badge {% if application.status == 'shortlisted' or application.status == 'interview' or application.status == 'hired' %}active{% else %}inactive{% endif %}">{{ application.get_status_display }}</span>
+      <span class="status-pill status-pill--{{ application.status|slugify }}">{{ application.get_status_display }}</span>
     </h2>
     <p class="sub">{{ applicant.first_name }} {{ applicant.last_name }} for {{ application.job_post.title }} at {{ application.job_post.employer.company_name }}</p>
   </div>
@@ -23,7 +23,7 @@
       {% csrf_token %}
       <button type="submit" class="btn">Shortlist</button>
     </form>
-    <form method="post" action="{% url 'application_reject' application.pk %}" onsubmit="return confirm('Reject this application?');">
+    <form method="post" action="{% url 'application_reject' application.pk %}" data-confirm="Reject this application?" data-confirm-title="Reject application" data-confirm-variant="danger">
       {% csrf_token %}
       <button type="submit" class="btn gray">Reject</button>
     </form>
@@ -58,7 +58,7 @@
       <dt>Job</dt><dd><a href="{% url 'jobpost_detail' application.job_post.pk %}">{{ application.job_post.title }}</a></dd>
       <dt>Employer</dt><dd>{{ application.job_post.employer.company_name }}</dd>
       <dt>Applied</dt><dd>{{ application.application_date|date:"M j, Y g:i A" }}</dd>
-      <dt>Status</dt><dd>{{ application.get_status_display }}</dd>
+      <dt>Status</dt><dd><span class="status-pill status-pill--{{ application.status|slugify }}">{{ application.get_status_display }}</span></dd>
     </dl>
   </section>
 
@@ -66,7 +66,7 @@
     <h3>Screening</h3>
     {% if screening %}
     <dl class="kv">
-      <dt>Status</dt><dd>{{ screening.get_status_display }}</dd>
+      <dt>Status</dt><dd><span class="status-pill status-pill--{{ screening.status|slugify }}">{{ screening.get_status_display }}</span></dd>
       <dt>Education</dt><dd>{{ screening.education_score }} of 20</dd>
       <dt>Experience</dt><dd>{{ screening.experience_score }} of 30</dd>
       <dt>Skills</dt><dd>{{ screening.skills_score }} of 30</dd>
@@ -82,14 +82,14 @@
 
   <section class="card">
     <h3>Interviews</h3>
-    <table>
-      <tr><th>When</th><th>Interviewer</th><th>Status</th><th>Evaluation</th></tr>
+    <table class="table-v7">
+      <tr><th>When</th><th>Interviewer</th><th>Status</th><th class="num">Evaluation</th></tr>
       {% for i in interviews %}
       <tr>
         <td>{{ i.interview_date|date:"M j, Y" }}<br>{{ i.interview_time|time:"g:i A" }}</td>
         <td>{{ i.interviewer }}{% if i.location %}<br><span class="muted">{{ i.location }}</span>{% endif %}</td>
-        <td>{{ i.get_status_display }}</td>
-        <td>{% if i.evaluation %}{{ i.evaluation.total_score }} of 60{% else %}Not evaluated{% endif %}</td>
+        <td><span class="status-pill status-pill--{{ i.status|slugify }}">{{ i.get_status_display }}</span></td>
+        <td class="num">{% if i.evaluation %}{{ i.evaluation.total_score }} of 60{% else %}Not evaluated{% endif %}</td>
       </tr>
       {% empty %}
       <tr><td colspan="4">No interviews yet.</td></tr>
@@ -110,7 +110,7 @@
       <dt>Salary</dt><dd>PHP {{ hiring.salary|floatformat:2 }}</dd>
       <dt>Hired on</dt><dd>{{ hiring.hiring_date|date:"M j, Y" }}</dd>
       <dt>Start date</dt><dd>{{ hiring.start_date|date:"M j, Y" }}</dd>
-      <dt>Status</dt><dd>{{ hiring.get_status_display }}</dd>
+      <dt>Status</dt><dd><span class="status-pill status-pill--{{ hiring.status|slugify }}">{{ hiring.get_status_display }}</span></dd>
       <dt>Remarks</dt><dd>{{ hiring.remarks|default:"None"|linebreaksbr }}</dd>
     </dl>
     {% else %}

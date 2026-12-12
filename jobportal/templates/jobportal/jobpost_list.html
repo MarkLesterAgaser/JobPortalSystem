@@ -37,7 +37,7 @@
   {% if has_filters %}<a class="tab" href="{% url 'jobpost_list' %}">Clear all</a>{% endif %}
 </div>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Title</th><th>Employer</th><th>Category</th><th>Deadline</th>
     <th>Status</th><th>Requirements</th><th>Actions</th>
@@ -49,7 +49,7 @@
     <td>{{ j.category.name|default:"None" }}</td>
     <td>{{ j.application_deadline|date:"M j, Y" }}</td>
     <td>
-      <span class="badge {% if j.status == 'published' %}active{% else %}inactive{% endif %}">
+      <span class="status-pill status-pill--{{ j.status|slugify }}">
         {{ j.get_status_display }}
       </span>
     </td>

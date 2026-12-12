@@ -9,7 +9,7 @@
   </div>
 </div>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Education</th><th>Skills and technical skills</th><th>Experience</th>
     <th>Certifications</th><th>Other</th><th>Actions</th>
@@ -22,7 +22,7 @@
     <td>{{ r.certifications }}</td>
     <td>{{ r.other_qualifications|linebreaksbr }}</td>
     <td>
-      <form method="post" action="{% url 'requirement_delete' r.pk %}" class="inline" onsubmit="return confirm('Delete this requirement?');">
+      <form method="post" action="{% url 'requirement_delete' r.pk %}" class="inline" data-confirm="Delete this requirement?" data-confirm-title="Delete requirement" data-confirm-variant="danger">
         {% csrf_token %}
         <button type="submit" class="link-btn">Delete</button>
       </form>

@@ -14,7 +14,7 @@
   <a class="btn" href="{% url 'employer_add' %}" style="margin-left:auto;">Register Employer</a>
 </form>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Company</th><th>Contact Person</th><th>Email</th><th>Status</th><th>Actions</th>
   </tr>
@@ -23,7 +23,7 @@
     <td>{{ e.company_name }}</td>
     <td>{{ e.contact_person }}</td>
     <td>{{ e.email }}</td>
-    <td><span class="badge {{ e.status }}">{{ e.get_status_display }}</span></td>
+    <td><span class="status-pill status-pill--{{ e.status|slugify }}">{{ e.get_status_display }}</span></td>
     <td>
       <a href="{% url 'employer_detail' e.pk %}">View</a> |
       <a href="{% url 'employer_profile' e.pk %}">Profile</a> |

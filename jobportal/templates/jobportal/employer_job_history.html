@@ -16,14 +16,14 @@
   <a class="btn gray" href="{% url 'employer_job_history' employer.pk %}">Reset</a>
 </form>
 
-<table>
+<table class="table-v7">
   <tr><th>Job Post</th><th>Date Posted</th><th>Applicants</th><th>Status</th></tr>
   {% for job in jobs %}
   <tr>
     <td>{{ job.title }}</td>
     <td>{{ job.created_at|date:"M d, Y" }}</td>
     <td>{{ job.applicant_total }}</td>
-    <td>{{ job.get_status_display }}</td>
+    <td><span class="status-pill status-pill--{{ job.status|slugify }}">{{ job.get_status_display }}</span></td>
   </tr>
   {% empty %}
   <tr><td colspan="4">No job posts found.</td></tr>

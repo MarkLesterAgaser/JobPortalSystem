@@ -18,7 +18,7 @@
   <a class="btn gray" href="{% url 'applicant_profile' applicant.pk %}" style="margin-left:auto;">Back to profile</a>
 </form>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Number</th><th>Job</th><th>Employer</th><th>Date applied</th><th>Status</th>
   </tr>
@@ -29,7 +29,7 @@
     <td>{{ a.job_post.employer.company_name }}</td>
     <td>{{ a.application_date|date:"F j, Y" }}</td>
     <td>
-      <span class="badge {% if a.status == 'shortlisted' or a.status == 'interview' or a.status == 'hired' %}active{% else %}inactive{% endif %}">
+      <span class="status-pill status-pill--{{ a.status|slugify }}">
         {{ a.get_status_display }}
       </span>
     </td>

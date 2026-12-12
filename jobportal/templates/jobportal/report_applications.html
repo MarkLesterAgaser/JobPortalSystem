@@ -30,7 +30,7 @@
 
 <h3>Applications per job</h3>
 <p>Most applied job {% if most_applied %}{{ most_applied.0.job.title }} with {{ most_applied.0.applications }} applications{% else %}None yet{% endif %}.</p>
-<table>
+<table class="table-v7">
   <tr><th>Job</th><th>Employer</th><th>Applications</th><th>Shortlisted</th><th>Hired</th></tr>
   {% for r in job_summary %}
   <tr>
@@ -47,7 +47,7 @@
 <p>Applications per employer. {% for name, count in employer_summary %}{{ name }} {{ count }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
 <h3>All applications</h3>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Number</th><th>Applicant</th><th>Job</th><th>Employer</th>
     <th>Applied</th><th>Score</th><th>Status</th>
@@ -60,7 +60,7 @@
     <td>{{ a.job_post.employer.company_name }}</td>
     <td>{{ a.application_date|date:"M j, Y" }}</td>
     <td>{% if a.screening %}{{ a.screening.total_score }}{% else %}Not scored{% endif %}</td>
-    <td>{{ a.get_status_display }}</td>
+    <td><span class="status-pill status-pill--{{ a.status|slugify }}">{{ a.get_status_display }}</span></td>
   </tr>
   {% empty %}
   <tr><td colspan="7">No applications match these filters.</td></tr>

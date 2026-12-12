@@ -18,7 +18,7 @@
 
 <p>Registered applicants {{ applicants|length }}. Active applicants {{ active_total }}. With at least one application {{ with_applications }}.</p>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Number</th><th>Name</th><th>Email</th><th>Contact</th><th>Status</th>
     <th>Registered</th><th>Applications</th><th>Interviews</th><th>Hired</th>
@@ -29,7 +29,7 @@
     <td>{% if 'applicant_profile' in can_open %}<a href="{% url 'applicant_profile' a.pk %}">{{ a.first_name }} {{ a.last_name }}</a>{% else %}{{ a.first_name }} {{ a.last_name }}{% endif %}</td>
     <td>{{ a.email }}</td>
     <td>{{ a.contact_number }}</td>
-    <td>{{ a.get_status_display }}</td>
+    <td><span class="status-pill status-pill--{{ a.status|slugify }}">{{ a.get_status_display }}</span></td>
     <td>{{ a.created_at|date:"M j, Y" }}</td>
     <td>{{ a.application_total }}</td>
     <td>{{ a.interview_total }}</td>

@@ -35,7 +35,7 @@
 <p>Hires by month. {% for name, count in month_summary %}{{ name }} {{ count }}{% if not forloop.last %}, {% endif %}{% empty %}None{% endfor %}</p>
 <h3>Successful applicants</h3>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Application</th><th>Applicant</th><th>Position</th><th>Employer</th>
     <th>Job</th><th>Salary</th><th>Hired on</th><th>Start date</th><th>Status</th>
@@ -50,7 +50,7 @@
     <td>PHP {{ h.salary|floatformat:2 }}</td>
     <td>{{ h.hiring_date|date:"M j, Y" }}</td>
     <td>{{ h.start_date|date:"M j, Y" }}</td>
-    <td>{{ h.get_status_display }}</td>
+    <td><span class="status-pill status-pill--{{ h.status|slugify }}">{{ h.get_status_display }}</span></td>
   </tr>
   {% empty %}
   <tr><td colspan="9">No hiring records match these filters.</td></tr>

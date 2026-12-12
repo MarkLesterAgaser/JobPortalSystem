@@ -27,7 +27,7 @@
   Average evaluation {% if average is not None %}{{ average }} of 60{% else %}None yet{% endif %}.
 </p>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Application</th><th>Applicant</th><th>Job</th><th>Interviewer</th>
     <th>Date</th><th>Time</th><th>Status</th><th>Evaluation</th>
@@ -40,7 +40,7 @@
     <td>{{ i.interviewer }}</td>
     <td>{{ i.interview_date|date:"M j, Y" }}</td>
     <td>{{ i.interview_time|time:"g:i A" }}</td>
-    <td>{{ i.get_status_display }}</td>
+    <td><span class="status-pill status-pill--{{ i.status|slugify }}">{{ i.get_status_display }}</span></td>
     <td>{% if i.evaluation %}{{ i.evaluation.total_score }} of 60{% else %}Not evaluated{% endif %}</td>
   </tr>
   {% empty %}

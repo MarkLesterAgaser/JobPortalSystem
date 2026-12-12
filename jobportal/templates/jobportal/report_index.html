@@ -4,7 +4,7 @@
 <h2>Reports</h2>
 <p>Pick a report. Each one has filters and an Export CSV button.</p>
 
-<table>
+<table class="table-v7">
   <tr><th>Report</th><th>What it shows</th></tr>
   {% if 'report_jobs' in can_open %}
   <tr><td><a href="{% url 'report_jobs' %}">Job post report</a></td><td>Job posts by status, employer, category, and date, with applicant and hire counts.</td></tr>

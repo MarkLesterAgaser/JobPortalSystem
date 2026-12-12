@@ -1,0 +1,442 @@
+/* ==========================================================================
+   JobPortalSystem — Design v7 Additive UI Stylesheet
+   Scope: ONLY "Next step" pulsing banners, custom confirmation modal,
+          semantic status pills, clickable KPI cards, and table alignment/hover.
+   Does NOT alter existing logos, brand headers, sidebars, or layouts.
+   ========================================================================== */
+
+:root {
+  --v7-pink-50: #fdf2f6;
+  --v7-pink-100: #fce7ef;
+  --v7-pink-200: #f9cfe0;
+  --v7-pink-300: #f4a8c7;
+  --v7-pink-500: #e11d68;
+  --v7-pink-600: #be185d;
+
+  --v7-card-bg: #ffffff;
+  --v7-border: #e2e8f0;
+  --v7-border-pink: #f5c2d7;
+  --v7-text: #0f172a;
+  --v7-text-muted: #475569;
+  --v7-text-subtle: #64748b;
+
+  --v7-radius-sm: 6px;
+  --v7-radius-md: 10px;
+  --v7-radius-lg: 14px;
+  --v7-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --v7-shadow-sm: 0 3px 10px rgba(15, 23, 42, 0.06);
+  --v7-shadow-md: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   1. Blush-Pink Highlighted "Next Step" Banner & Pulsing CTA Button
+   -------------------------------------------------------------------------- */
+@keyframes v7NextStepPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 104, 0.36);
+  }
+  70% {
+    box-shadow: 0 0 0 9px rgba(225, 29, 104, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 104, 0);
+  }
+}
+
+.next-step-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.2rem;
+  margin-bottom: 1.25rem;
+  background: linear-gradient(135deg, var(--v7-pink-50) 0%, #ffffff 100%);
+  border: 1px solid var(--v7-border-pink);
+  border-left: 4px solid var(--v7-pink-500);
+  border-radius: var(--v7-radius-md);
+  box-shadow: var(--v7-shadow-xs);
+}
+
+.next-step-banner__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.next-step-banner__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--v7-pink-600);
+}
+
+.next-step-banner__title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--v7-text);
+}
+
+.next-step-banner__desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--v7-text-muted);
+}
+
+.btn-next-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #ffffff !important;
+  background-color: var(--v7-pink-500);
+  border: 1px solid var(--v7-pink-600);
+  border-radius: var(--v7-radius-sm);
+  text-decoration: none;
+  cursor: pointer;
+  animation: v7NextStepPulse 2.4s infinite;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+.btn-next-step:hover,
+.btn-next-step:focus {
+  background-color: var(--v7-pink-600);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.btn-next-step:active {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-next-step {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Clickable Dashboard KPI Cards
+   -------------------------------------------------------------------------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.15rem 1.25rem;
+  background: var(--v7-card-bg);
+  border: 1px solid var(--v7-border);
+  border-radius: var(--v7-radius-md);
+  box-shadow: var(--v7-shadow-xs);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease, background 0.18s ease;
+}
+
+a.kpi-card,
+.kpi-card[data-href] {
+  cursor: pointer;
+}
+
+a.kpi-card:hover,
+.kpi-card[data-href]:hover,
+a.kpi-card:focus-visible,
+.kpi-card[data-href]:focus-visible {
+  border-color: var(--v7-pink-300);
+  background: linear-gradient(180deg, #ffffff 0%, var(--v7-pink-50) 100%);
+  box-shadow: var(--v7-shadow-sm);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.kpi-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.kpi-card__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--v7-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-card__arrow {
+  font-size: 0.85rem;
+  color: var(--v7-pink-500);
+  opacity: 0.75;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+a.kpi-card:hover .kpi-card__arrow,
+.kpi-card[data-href]:hover .kpi-card__arrow {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+.kpi-card__value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--v7-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-card__meta {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--v7-text-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   3. Semantic Status Pill Badges
+   -------------------------------------------------------------------------- */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.status-pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.status-pill--applied,
+.status-pill--pending,
+.status-pill--submitted,
+.status-pill--draft {
+  color: #334155;
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.status-pill--screening,
+.status-pill--review,
+.status-pill--under-review {
+  color: #1d4ed8;
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.status-pill--shortlisted,
+.status-pill--recommended {
+  color: #be185d;
+  background-color: #fdf2f6;
+  border-color: #f9cfe0;
+}
+
+.status-pill--interview,
+.status-pill--scheduled,
+.status-pill--confirmed,
+.status-pill--rescheduled {
+  color: #b45309;
+  background-color: #fffbeb;
+  border-color: #fde68a;
+}
+
+.status-pill--offered,
+.status-pill--offer {
+  color: #6d28d9;
+  background-color: #f5f3ff;
+  border-color: #ddd6fe;
+}
+
+.status-pill--hired,
+.status-pill--accepted,
+.status-pill--open,
+.status-pill--active,
+.status-pill--published,
+.status-pill--completed,
+.status-pill--filled {
+  color: #15803d;
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.status-pill--rejected,
+.status-pill--declined,
+.status-pill--closed,
+.status-pill--inactive,
+.status-pill--not-selected,
+.status-pill--no-show,
+.status-pill--cancelled {
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+.status-pill--withdrawn,
+.status-pill--archived {
+  color: #57534e;
+  background-color: #f5f5f4;
+  border-color: #d6d3d1;
+}
+
+/* --------------------------------------------------------------------------
+   4. Table Row Hover Effects & Right-Aligned Numeric Columns
+   -------------------------------------------------------------------------- */
+table.table-v7 tbody tr,
+.table-responsive table tbody tr {
+  transition: background-color 0.14s ease;
+}
+
+table.table-v7 tbody tr:hover,
+.table-responsive table tbody tr:hover {
+  background-color: var(--v7-pink-50);
+}
+
+th.num,
+td.num,
+th.text-num,
+td.text-num,
+[data-numeric="true"] {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   5. Reusable Custom Confirmation Modal
+   -------------------------------------------------------------------------- */
+.v7-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+.v7-modal-backdrop.is-open {
+  display: flex;
+}
+
+.v7-modal {
+  width: 100%;
+  max-width: 430px;
+  background: #ffffff;
+  border: 1px solid var(--v7-border-pink);
+  border-radius: var(--v7-radius-lg);
+  box-shadow: var(--v7-shadow-md);
+  overflow: hidden;
+  animation: v7ModalIn 0.16s ease-out;
+}
+
+@keyframes v7ModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.v7-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem 1.25rem;
+  background: var(--v7-pink-50);
+  border-bottom: 1px solid var(--v7-border-pink);
+}
+
+.v7-modal__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--v7-text);
+}
+
+.v7-modal__body {
+  padding: 1.15rem 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--v7-text-muted);
+}
+
+.v7-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  background: #f8fafc;
+  border-top: 1px solid var(--v7-border);
+}
+
+.v7-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.48rem 1rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border-radius: var(--v7-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.v7-btn--cancel {
+  color: var(--v7-text-muted);
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+
+.v7-btn--cancel:hover {
+  background: #f1f5f9;
+  color: var(--v7-text);
+}
+
+.v7-btn--primary {
+  color: #ffffff;
+  background: var(--v7-pink-500);
+  border-color: var(--v7-pink-600);
+}
+
+.v7-btn--primary:hover {
+  background: var(--v7-pink-600);
+}
+
+.v7-btn--danger {
+  color: #ffffff;
+  background: #dc2626;
+  border-color: #b91c1c;
+}
+
+.v7-btn--danger:hover {
+  background: #b91c1c;
+}

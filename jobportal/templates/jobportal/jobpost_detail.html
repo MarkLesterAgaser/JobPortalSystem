@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     {% if 'jobpost_list' in can_open %}<a class="crumb" href="{% url 'jobpost_list' %}">Back to job posts</a>{% else %}<a class="crumb" href="{% url 'job_search' %}">Back to browse jobs</a>{% endif %}
-    <h2>{{ job.title }} <span class="badge {% if job.status == 'published' %}active{% else %}inactive{% endif %}">{{ job.get_status_display }}</span></h2>
+    <h2>{{ job.title }} <span class="status-pill status-pill--{{ job.status|slugify }}">{{ job.get_status_display }}</span></h2>
     <p class="sub">{{ job.employer.company_name }} in {{ job.location }}</p>
   </div>
   <div class="actions">

@@ -26,7 +26,7 @@
 <p>Applicants screened {{ totals.screened }}. Shortlisted {{ totals.shortlisted }}. Rejected {{ totals.rejected }}.</p>
 
 <h3>Applicants per job</h3>
-<table>
+<table class="table-v7">
   <tr>
     <th>Job</th><th>Employer</th><th>Applicants</th><th>Screened</th>
     <th>Shortlisted</th><th>Rejected</th><th>Average score</th>
@@ -47,7 +47,7 @@
 </table>
 
 <h3>Screening scores</h3>
-<table>
+<table class="table-v7">
   <tr>
     <th>Application</th><th>Applicant</th><th>Job</th><th>Education</th><th>Experience</th>
     <th>Skills</th><th>Certifications</th><th>Resume</th><th>Total</th><th>Status</th>
@@ -63,7 +63,7 @@
     <td>{{ a.screening.certifications_score }}</td>
     <td>{{ a.screening.resume_score }}</td>
     <td>{{ a.screening.total_score }}</td>
-    <td>{{ a.screening.get_status_display }}</td>
+    <td><span class="status-pill status-pill--{{ a.screening.status|slugify }}">{{ a.screening.get_status_display }}</span></td>
   </tr>
   {% empty %}
   <tr><td colspan="10">No screened applicants match these filters.</td></tr>

@@ -2,11 +2,11 @@
 {% block title %}Candidate selection{% endblock %}
 {% block content %}
 <h2>Candidate selection for {{ job.title }}</h2>
-<p>{{ job.employer.company_name }}. Job status {{ job.get_status_display }}. Vacancies {{ job.vacancies }}. Open slots {{ open_slots }}.</p>
+<p>{{ job.employer.company_name }}. Job status <span class="status-pill status-pill--{{ job.status|slugify }}">{{ job.get_status_display }}</span>. Vacancies {{ job.vacancies }}. Open slots {{ open_slots }}.</p>
 <p>The combined score counts the screening score as 40 percent and the interview score as 60 percent.</p>
 <p><a class="btn gray" href="{% url 'jobpost_detail' job.pk %}">Back to job post</a></p>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Rank</th><th>Applicant</th><th>Application</th><th>Screening</th>
     <th>Interview</th><th>Combined</th><th>Action</th>
@@ -31,7 +31,7 @@
 </table>
 
 <h3>Hired for this job</h3>
-<table>
+<table class="table-v7">
   <tr><th>Applicant</th><th>Position</th><th>Start date</th></tr>
   {% for h in hires %}
   <tr>

@@ -8,7 +8,7 @@
   <a class="btn gray" href="{% url 'hiring_list' %}">Reset</a>
 </form>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Application</th><th>Applicant</th><th>Position</th><th>Employer</th>
     <th>Salary</th><th>Hired on</th><th>Start date</th><th>Status</th><th>Actions</th>
@@ -23,7 +23,7 @@
     <td>{{ h.hiring_date|date:"M j, Y" }}</td>
     <td>{{ h.start_date|date:"M j, Y" }}</td>
     <td>
-      <span class="badge {% if h.status == 'hired' %}active{% else %}inactive{% endif %}">
+      <span class="status-pill status-pill--{{ h.status|slugify }}">
         {{ h.get_status_display }}
       </span>
     </td>

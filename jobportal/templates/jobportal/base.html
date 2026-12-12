@@ -17,6 +17,7 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="{% asset 'jobportal/logo.svg' %}">
   <link rel="stylesheet" href="{% asset 'jobportal/style.css' %}">
+  <link rel="stylesheet" href="{% asset 'css/design_v7.css' %}">
   <script src="{% asset 'jobportal/app.js' %}" defer></script>
 </head>
 <body>
@@ -90,5 +91,7 @@
     {% block content %}{% endblock %}
   </main>
 </div>
+{% include 'partials/confirm_modal.html' %}
+<script src="{% asset 'js/design_v7.js' %}" defer></script>
 </body>
 </html>

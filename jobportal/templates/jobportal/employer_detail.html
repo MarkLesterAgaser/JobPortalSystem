@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     {% if 'employer_list' in can_open %}<a class="crumb" href="{% url 'employer_list' %}">Back to employers</a>{% endif %}
-    <h2>{{ employer.company_name }} <span class="badge {{ employer.status }}">{{ employer.get_status_display }}</span></h2>
+    <h2>{{ employer.company_name }} <span class="status-pill status-pill--{{ employer.status|slugify }}">{{ employer.get_status_display }}</span></h2>
   </div>
   <div class="actions">
     <a class="btn gray" href="{% url 'employer_profile' employer.pk %}">Profile</a>

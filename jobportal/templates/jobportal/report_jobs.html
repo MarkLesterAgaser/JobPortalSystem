@@ -39,7 +39,7 @@
 <p>Jobs by employer. {% for name, count in employer_summary %}{{ name }} {{ count }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
 <p>Jobs by location. {% for name, count in location_summary %}{{ name }} {{ count }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Title</th><th>Employer</th><th>Category</th><th>Type</th><th>Vacancies</th>
     <th>Status</th><th>Deadline</th><th>Posted</th><th>Applicants</th><th>Hired</th>
@@ -51,7 +51,7 @@
     <td>{{ j.category.name|default:"None" }}</td>
     <td>{{ j.get_employment_type_display }}</td>
     <td>{{ j.vacancies }}</td>
-    <td>{{ j.get_status_display }}</td>
+    <td><span class="status-pill status-pill--{{ j.status|slugify }}">{{ j.get_status_display }}</span></td>
     <td>{{ j.application_deadline|date:"M j, Y" }}</td>
     <td>{{ j.created_at|date:"M j, Y" }}</td>
     <td>{{ j.applicant_total }}</td>

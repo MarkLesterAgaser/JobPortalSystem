@@ -16,7 +16,7 @@
   <a class="btn gray" href="{% url 'interview_list' %}">Reset</a>
 </form>
 
-<table>
+<table class="table-v7">
   <tr>
     <th>Application</th><th>Applicant</th><th>Job</th><th>Interviewer</th>
     <th>Date</th><th>Time</th><th>Location</th><th>Status</th><th>Actions</th>
@@ -31,7 +31,7 @@
     <td>{{ i.interview_time|time:"g:i A" }}</td>
     <td>{{ i.location }}</td>
     <td>
-      <span class="badge {% if i.status == 'confirmed' or i.status == 'completed' %}active{% else %}inactive{% endif %}">
+      <span class="status-pill status-pill--{{ i.status|slugify }}">
         {{ i.get_status_display }}
       </span>
     </td>
@@ -52,7 +52,7 @@
         {% csrf_token %}
         <button type="submit" class="link-btn">No show</button>
       </form>
-      <form method="post" action="{% url 'interview_cancel' i.pk %}" class="inline" onsubmit="return confirm('Cancel this interview?');">
+      <form method="post" action="{% url 'interview_cancel' i.pk %}" class="inline" data-confirm="Cancel this interview?" data-confirm-title="Cancel interview" data-confirm-variant="danger">
         {% csrf_token %}
         <button type="submit" class="link-btn">Cancel</button>
       </form>

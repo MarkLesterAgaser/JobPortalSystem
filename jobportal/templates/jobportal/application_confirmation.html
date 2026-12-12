@@ -20,7 +20,7 @@
       <dt>Job</dt><dd>{{ application.job_post.title }}</dd>
       <dt>Employer</dt><dd>{{ application.job_post.employer.company_name }}</dd>
       <dt>Submitted</dt><dd>{{ application.application_date|date:"M j, Y g:i A" }}</dd>
-      <dt>Status</dt><dd>{{ application.get_status_display }}</dd>
+      <dt>Status</dt><dd><span class="status-pill status-pill--{{ application.status|slugify }}">{{ application.get_status_display }}</span></dd>
       <dt>Documents</dt>
       <dd>
         {% for d in documents %}
