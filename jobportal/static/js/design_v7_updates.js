@@ -3,8 +3,8 @@
    1. Whole-number (step="1") spinner stepping on numeric inputs
    2. Hover & focus action hint tooltips (data-hint)
    3. Action pop-ups placed directly below action buttons + decreasing bar
-   4. Global Esc key dismissal for open pop-ups, tooltips & modals
-   5. Live Top-Bar + Left Checkbox Filtering across cards & tables
+   4. Role-scoped Esc key dismissal for open pop-ups, tooltips & modals
+   5. Pink quick filters, left checkbox filtering and table sorting
    6. Score Tier Badges (Strong Match, Qualified, Needs Review)
    ========================================================================== */
 
@@ -12,6 +12,7 @@
   "use strict";
 
   document.addEventListener("DOMContentLoaded", function () {
+    if (!document.body.classList.contains("v7-applicant-employer")) return;
     initIntegerNumberInputs();
     initActionHints();
     initActionButtonPopups();
@@ -299,7 +300,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Global Esc Key Dismissal for Pop-ups, Tooltips & Modals
+     4. Role-scoped Esc Key Dismissal for Pop-ups, Tooltips & Modals
      ------------------------------------------------------------------------ */
   function initEscapeKeyDismissal() {
     document.addEventListener("keydown", function (e) {
@@ -322,7 +323,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Sleek Top-Bar + Left Checkbox Live Filtering
+     5. Quick-Filter + Left Checkbox Live Filtering and Sorting
      ------------------------------------------------------------------------ */
   function initSleekFilters() {
     var searchInput = document.querySelector("[data-v7-filter-search]");
@@ -368,6 +369,7 @@
         var itemLoc = (item.getAttribute("data-location") || text).toLowerCase();
         var itemCat = (item.getAttribute("data-category") || text).toLowerCase();
         var itemType = (item.getAttribute("data-type") || text).toLowerCase();
+        var itemTier = (item.getAttribute("data-tier") || "").toLowerCase();
         var itemNum = Number(item.getAttribute("data-numeric-val") || 0);
 
         var match = true;
@@ -375,6 +377,8 @@
         if (match && loc && itemLoc.indexOf(loc) === -1) match = false;
         if (match && cat && itemCat.indexOf(cat) === -1) match = false;
         if (match && empType && itemType.indexOf(empType) === -1) match = false;
+        if (match && typeSelect && ["strong", "qualified", "review"].indexOf(empType) !== -1 &&
+            itemTier.indexOf(empType) === -1) match = false;
         if (match && maxVal > 0 && itemNum > maxVal) match = false;
 
         if (match) {
@@ -382,7 +386,12 @@
             var allowed = groupedChecks[grp];
             if (!allowed.length) return;
             var grpVal = (item.getAttribute("data-" + grp) || text).toLowerCase();
-            var anyHit = allowed.some(function (v) { return grpVal.indexOf(v) !== -1; });
+            var anyHit = allowed.some(function (v) {
+              if (grp === "setup" && v === "on-site") {
+                return !/remote|hybrid|flexible/.test(grpVal);
+              }
+              return grpVal.indexOf(v) !== -1;
+            });
             if (!anyHit) match = false;
           });
         }
@@ -419,6 +428,93 @@
       });
     }
 
+    initSortControls();
+  }
+
+  function initSortControls() {
+    function sortItems(items, key, direction, headerIndex) {
+      if (!items.length) return;
+      var parent = items[0].parentElement;
+      if (!parent) return;
+
+      items.sort(function (a, b) {
+        var aValue;
+        var bValue;
+        if (headerIndex !== null) {
+          var aCell = a.cells && a.cells[headerIndex];
+          var bCell = b.cells && b.cells[headerIndex];
+          aValue = aCell ? aCell.textContent.trim() : "";
+          bValue = bCell ? bCell.textContent.trim() : "";
+        } else if (key === "title") {
+          aValue = a.getAttribute("data-title") || a.textContent;
+          bValue = b.getAttribute("data-title") || b.textContent;
+        } else if (key === "status") {
+          aValue = a.getAttribute("data-status") || "";
+          bValue = b.getAttribute("data-status") || "";
+        } else if (key === "date") {
+          aValue = a.getAttribute("data-date") || "";
+          bValue = b.getAttribute("data-date") || "";
+        } else {
+          aValue = a.getAttribute("data-numeric-val") || "0";
+          bValue = b.getAttribute("data-numeric-val") || "0";
+        }
+
+        var aNumber = Number(String(aValue).replace(/[^0-9.-]/g, ""));
+        var bNumber = Number(String(bValue).replace(/[^0-9.-]/g, ""));
+        var comparison;
+        if (key === "date" || /date|applied|deadline|when/i.test(key)) {
+          comparison = new Date(aValue).getTime() - new Date(bValue).getTime();
+        } else if (key === "numeric" || /score|salary|number|total/i.test(key)) {
+          comparison = aNumber - bNumber;
+        } else {
+          comparison = String(aValue).localeCompare(String(bValue), undefined, { numeric: true, sensitivity: "base" });
+        }
+        return direction === "desc" ? -comparison : comparison;
+      });
+
+      items.forEach(function (item) { parent.appendChild(item); });
+    }
+
+    document.querySelectorAll("[data-v7-sort-select]").forEach(function (select) {
+      select.addEventListener("change", function () {
+        var pieces = select.value.split("-");
+        var key = pieces[0] === "salary" || pieces[0] === "score" ? "numeric" : pieces[0];
+        var direction = pieces[1] || "asc";
+        var items = Array.prototype.slice.call(document.querySelectorAll("[data-v7-filter-item]"));
+        sortItems(items, key, direction, null);
+      });
+    });
+
+    document.addEventListener("click", function (event) {
+      var header = event.target.closest("th[data-sortable]");
+      if (!header) return;
+      var table = header.closest("table");
+      var tbody = table && table.querySelector("tbody");
+      if (!tbody) return;
+      var headers = Array.prototype.slice.call(header.parentElement.children);
+      var index = headers.indexOf(header);
+      if (index < 0) return;
+
+      var nextDirection = header.getAttribute("data-sort-dir") === "asc" ? "desc" : "asc";
+      table.querySelectorAll("th[data-sortable]").forEach(function (other) {
+        if (other !== header) {
+          other.removeAttribute("data-sort-dir");
+          other.removeAttribute("aria-sort");
+        }
+      });
+      header.setAttribute("data-sort-dir", nextDirection);
+      header.setAttribute("aria-sort", nextDirection === "asc" ? "ascending" : "descending");
+
+      var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-v7-filter-item]"));
+      sortItems(rows, header.textContent.trim(), nextDirection, index);
+    });
+
+    document.addEventListener("keydown", function (event) {
+      var header = event.target.closest("th[data-sortable]");
+      if (!header || (event.key !== "Enter" && event.key !== " ")) return;
+      event.preventDefault();
+      header.click();
+    });
   }
 
   /* ------------------------------------------------------------------------

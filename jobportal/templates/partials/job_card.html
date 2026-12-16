@@ -3,9 +3,11 @@
          data-v7-filter-item
          data-title="{{ job.title }}"
          data-location="{{ job.location|default:'' }}"
+         data-setup="{{ job.location|default:'' }}"
          data-category="{{ job.category.name|default:'' }}"
          data-type="{{ job.employment_type|default:'' }}"
          data-status="{{ job.status|default:'' }}"
+         data-date="{{ job.created_at|date:'Y-m-d' }}"
          data-numeric-val="{{ job.salary_max|default:job.salary_min|default:0 }}">
   <div class="job-card-v7__top">
     <div class="job-card-v7__meta-row">

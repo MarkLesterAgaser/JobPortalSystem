@@ -4,6 +4,10 @@
 <h2>Application history for {{ applicant.first_name }} {{ applicant.last_name }}</h2>
 <p>{{ applicant.applicant_number }}</p>
 
+{% if user_role == 'applicant' or user_role == 'employer' %}
+{% include 'partials/quick_filter_strip.html' with filter_mode='applicants' %}
+{% endif %}
+
 <form method="get" class="bar">
   <select name="status">
     <option value="">All statuses</option>
@@ -26,10 +30,23 @@
         <h2 class="v7-section-header__title">My applications</h2>
         <span class="v7-count-pill" data-v7-result-count>{{ applications|length }}</span>
       </div>
+      <label class="v7-sort-control">Sort by
+        <select data-v7-sort-select aria-label="Sort applications" data-hint="Choose how to order your applications.">
+          <option value="date-desc">Date applied</option>
+          <option value="title-asc">Job title</option>
+          <option value="status-asc">Status</option>
+        </select>
+      </label>
     </div>
     <table class="table-v7">
       <thead>
-        <tr><th>Number</th><th>Job</th><th>Employer</th><th>Date applied</th><th>Status</th></tr>
+        <tr>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by application number.">Number</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by job.">Job</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by employer.">Employer</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by application date.">Date applied</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by status.">Status</th>
+        </tr>
       </thead>
       <tbody>
       {% for a in applications %}
@@ -40,6 +57,7 @@
           data-type=""
           data-status="{{ a.status }}"
           data-tier="unscored"
+          data-date="{{ a.application_date|date:'Y-m-d' }}"
           data-numeric-val="0">
         <td><a href="{% url 'application_confirmation' a.pk %}">{{ a.application_number }}</a></td>
         <td>{{ a.job_post.title }}</td>

@@ -2,6 +2,9 @@
 {% block title %}Applications{% endblock %}
 {% block content %}
 {% include 'jobportal/_page_hero.html' with title='Applications' subtitle='See who applied and move each one through screening.' %}
+{% if user_role == 'applicant' or user_role == 'employer' %}
+{% include 'partials/quick_filter_strip.html' with filter_mode='applicants' %}
+{% endif %}
 <form method="get" class="bar">
   <input type="text" name="q" value="{{ query }}" placeholder="Search by number, applicant, or job">
   <select name="job">
@@ -21,6 +24,7 @@
   <a class="btn" href="{% url 'shortlist_list' %}" style="margin-left:auto;">View shortlist</a>
 </form>
 
+{% if user_role == 'applicant' or user_role == 'employer' %}
 <div class="v7-browse-shell">
   {% include 'partials/filters_sidebar.html' with filter_mode='applicants' %}
   <div class="v7-browse-content">
@@ -29,12 +33,26 @@
         <h2 class="v7-section-header__title">Applications</h2>
         <span class="v7-count-pill" data-v7-result-count>{{ applications|length }}</span>
       </div>
+      <label class="v7-sort-control">Sort by
+        <select data-v7-sort-select aria-label="Sort applications" data-hint="Choose how to order the applications.">
+          <option value="date-desc">Date applied</option>
+          <option value="score-desc">Screening score</option>
+          <option value="title-asc">Applicant name</option>
+          <option value="status-asc">Status</option>
+        </select>
+      </label>
     </div>
     <table class="table-v7">
       <thead>
         <tr>
-          <th>Number</th><th>Applicant</th><th>Job</th><th>Employer</th>
-          <th>Applied</th><th class="num">Score</th><th>Status</th><th>Actions</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by application number.">Number</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by applicant.">Applicant</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by job.">Job</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by employer.">Employer</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by application date.">Applied</th>
+          <th class="num" data-sortable tabindex="0" data-hint="Click or press Enter to sort by screening score.">Score</th>
+          <th data-sortable tabindex="0" data-hint="Click or press Enter to sort by status.">Status</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -46,6 +64,7 @@
           data-type="{% if a.screening %}{% if a.screening.total_score >= 80 %}strong{% elif a.screening.total_score >= 60 %}qualified{% else %}review{% endif %}{% endif %}"
           data-status="{{ a.status }}"
           data-tier="{% if a.screening %}{% if a.screening.total_score >= 80 %}strong{% elif a.screening.total_score >= 60 %}qualified{% else %}review{% endif %}{% endif %}"
+          data-date="{{ a.application_date|date:'Y-m-d' }}"
           data-numeric-val="{% if a.screening %}{{ a.screening.total_score }}{% else %}0{% endif %}">
         <td>{{ a.application_number }}</td>
         <td>{{ a.applicant.first_name }} {{ a.applicant.last_name }}</td>
@@ -63,4 +82,30 @@
     </table>
   </div>
 </div>
+{% else %}
+<table class="table-v7">
+  <tr>
+    <th>Number</th><th>Applicant</th><th>Job</th><th>Employer</th>
+    <th>Applied</th><th class="num">Score</th><th>Status</th><th>Actions</th>
+  </tr>
+  {% for a in applications %}
+  <tr>
+    <td>{{ a.application_number }}</td>
+    <td>{{ a.applicant.first_name }} {{ a.applicant.last_name }}</td>
+    <td>{{ a.job_post.title }}</td>
+    <td>{{ a.job_post.employer.company_name }}</td>
+    <td>{{ a.application_date|date:"M j, Y" }}</td>
+    <td class="num">{% if a.screening %}{{ a.screening.total_score }}{% else %}Not scored{% endif %}</td>
+    <td>
+      <span class="status-pill status-pill--{{ a.status|slugify }}">
+        {{ a.get_status_display }}
+      </span>
+    </td>
+    <td><a href="{% url 'application_detail' a.pk %}">View</a></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="8"><span class="empty"><svg class="ico" aria-hidden="true"><use href="#i-cat"/></svg>No applications yet. The kitty is keeping watch.</span></td></tr>
+  {% endfor %}
+</table>
+{% endif %}
 {% endblock %}

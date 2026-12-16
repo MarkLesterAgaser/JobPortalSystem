@@ -1,0 +1,81 @@
+<section class="v7-quick-filter" role="search" aria-label="Quick search and filters">
+  <label class="v7-quick-filter__item">
+    <span class="v7-quick-filter__label">Keyword</span>
+    <input type="search" data-v7-filter-search placeholder="Search this list..." aria-label="Search current results" data-hint="Filter the visible results by keyword.">
+  </label>
+
+  {% if filter_mode == 'jobs' %}
+  <label class="v7-quick-filter__item">
+    <span class="v7-quick-filter__label">Location</span>
+    {% if request.resolver_match.url_name == 'job_search' %}
+    <select data-v7-filter-location aria-label="Filter by location" data-hint="Show results in a selected location.">
+      <option value="">All locations</option>
+      {% for location_name in location_options %}<option value="{{ location_name|lower }}">{{ location_name }}</option>{% endfor %}
+    </select>
+    {% else %}
+    <input type="search" data-v7-filter-location placeholder="Any location" aria-label="Filter by location" data-hint="Filter results by location text.">
+    {% endif %}
+  </label>
+  <label class="v7-quick-filter__item">
+    <span class="v7-quick-filter__label">Category</span>
+    <select data-v7-filter-category aria-label="Filter by category" data-hint="Filter jobs by category.">
+      <option value="">All categories</option>
+      {% if request.resolver_match.url_name == 'job_search' %}
+      {% for category_item in category_tiles %}<option value="{{ category_item.name|lower }}">{{ category_item.name }}</option>{% endfor %}
+      {% else %}
+      {% for category_item in categories %}<option value="{{ category_item.name|lower }}">{{ category_item.name }}</option>{% endfor %}
+      {% endif %}
+    </select>
+  </label>
+  <label class="v7-quick-filter__item">
+    <span class="v7-quick-filter__label">Schedule</span>
+    <select data-v7-filter-type aria-label="Filter by employment type" data-hint="Filter jobs by working schedule.">
+      <option value="">Any schedule</option>
+      <option value="full_time">Full time</option>
+      <option value="part_time">Part time</option>
+      <option value="contract">Contract</option>
+      <option value="temporary">Temporary</option>
+      <option value="internship">Internship</option>
+    </select>
+  </label>
+  {% else %}
+  <label class="v7-quick-filter__item">
+    <span class="v7-quick-filter__label">Job location</span>
+    <input type="search" data-v7-filter-location placeholder="Any location" aria-label="Filter by job location" data-hint="Filter applications by job location.">
+  </label>
+  <label class="v7-quick-filter__item">
+    <span class="v7-quick-filter__label">Application stage</span>
+    <select data-v7-filter-category aria-label="Filter by application stage" data-hint="Filter applications by stage.">
+      <option value="">All stages</option>
+      <option value="submitted">Submitted</option>
+      <option value="under_review">Under review</option>
+      <option value="shortlisted">Shortlisted</option>
+      <option value="interview">Interview</option>
+      <option value="hired">Hired</option>
+      <option value="rejected">Rejected</option>
+      <option value="not_selected">Not selected</option>
+    </select>
+  </label>
+  {% if request.resolver_match.url_name == 'application_list' %}
+  <label class="v7-quick-filter__item">
+    <span class="v7-quick-filter__label">Score tier</span>
+    <select data-v7-filter-type aria-label="Filter by screening score tier" data-hint="Filter candidates by screening score tier.">
+      <option value="">Any score</option>
+      <option value="strong">Strong Match</option>
+      <option value="qualified">Qualified</option>
+      <option value="review">Needs Review</option>
+    </select>
+  </label>
+  {% endif %}
+  {% endif %}
+
+  {% if filter_mode == 'jobs' or request.resolver_match.url_name == 'application_list' %}
+  <label class="v7-quick-filter__range">
+    <span class="v7-quick-filter__label">
+      {% if filter_mode == 'jobs' %}Salary cap{% else %}Score cap{% endif %}
+      <output data-v7-filter-range-val>Any</output>
+    </span>
+    <input type="range" data-v7-filter-range min="0" max="{% if filter_mode == 'jobs' %}1000000{% else %}100{% endif %}" value="0" step="1" aria-label="Maximum value" data-hint="Set the maximum salary or screening score to include.">
+  </label>
+  {% endif %}
+</section>

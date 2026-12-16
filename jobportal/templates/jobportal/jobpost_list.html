@@ -3,6 +3,10 @@
 {% block content %}
 <datalist id="job-suggestions">{% for s in suggestions %}<option value="{{ s }}">{% endfor %}</datalist>
 
+{% if user_role == 'applicant' or user_role == 'employer' %}
+{% include 'partials/quick_filter_strip.html' with filter_mode='jobs' %}
+{% endif %}
+
 <form method="get" class="search-form">
   {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
 
@@ -30,6 +34,7 @@
   </section>
 </form>
 
+{% if user_role == 'applicant' or user_role == 'employer' %}
 <div class="v7-browse-shell">
   {% include 'partials/filters_sidebar.html' with filter_mode='jobs' %}
   <div class="v7-browse-content">
@@ -45,6 +50,13 @@
         <h2 class="v7-section-header__title">Your job posts</h2>
         <span class="v7-count-pill" data-v7-result-count>{{ jobs|length }}</span>
       </div>
+      <label class="v7-sort-control">Sort by
+        <select data-v7-sort-select aria-label="Sort job posts" data-hint="Choose how to order your job posts.">
+          <option value="date-desc">Newest</option>
+          <option value="title-asc">Job title</option>
+          <option value="salary-desc">Highest salary</option>
+        </select>
+      </label>
     </div>
 
     <div class="job-cards-grid">
@@ -56,4 +68,39 @@
     </div>
   </div>
 </div>
+{% else %}
+<div class="tabs" role="navigation" aria-label="Filter by status">
+  {% for t in status_tabs %}
+  <a class="tab{% if t.active %} active{% endif %}" href="{{ t.url }}">{{ t.label }} <span>{{ t.count }}</span></a>
+  {% endfor %}
+  {% if has_filters %}<a class="tab" href="{% url 'jobpost_list' %}">Clear all</a>{% endif %}
+</div>
+<table class="table-v7">
+  <tr>
+    <th>Title</th><th>Employer</th><th>Category</th><th>Deadline</th>
+    <th>Status</th><th>Requirements</th><th>Actions</th>
+  </tr>
+  {% for j in jobs %}
+  <tr>
+    <td><a href="{% url 'jobpost_detail' j.pk %}">{{ j.title }}</a></td>
+    <td>{{ j.employer.company_name }}</td>
+    <td>{{ j.category.name|default:"None" }}</td>
+    <td>{{ j.application_deadline|date:"M j, Y" }}</td>
+    <td>
+      <span class="status-pill status-pill--{{ j.status|slugify }}">
+        {{ j.get_status_display }}
+      </span>
+    </td>
+    <td><a href="{% url 'jobpost_requirements' j.pk %}">Requirements ({{ j.requirement_total }})</a></td>
+    <td>
+      <a href="{% url 'jobpost_edit' j.pk %}">Edit</a> |
+      <a href="{% url 'jobpost_delete' j.pk %}">Delete</a>
+      {% include 'jobportal/jobpost_status_buttons.html' %}
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="7">No job posts match. {% if not has_filters %}Add the first one.{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
 {% endblock %}

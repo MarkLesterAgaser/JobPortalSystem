@@ -18,7 +18,7 @@
     </div>
     <div class="v7-stepper__step{% if current_status == 'hired' %} is-current is-done{% elif current_status == 'rejected' or current_status == 'not_selected' %} is-terminal{% endif %}">
       <span class="v7-stepper__dot">{% if current_status == 'hired' %}&#10003;{% elif current_status == 'rejected' or current_status == 'not_selected' %}&times;{% else %}5{% endif %}</span>
-      <span class="v7-stepper__label">{% if current_status == 'rejected' or current_status == 'not_selected' %}Not selected{% else %}Hired{% endif %}</span>
+      <span class="v7-stepper__label">{% if current_status == 'rejected' %}Rejected{% elif current_status == 'not_selected' %}Not selected{% else %}Hired{% endif %}</span>
     </div>
   </div>
 </div>

@@ -1,42 +1,42 @@
 <aside class="v7-filters-panel" aria-label="Filters">
   <div class="v7-filters-panel__head">
     <h2 class="v7-filters-panel__title">Filters</h2>
-    <button type="button" class="v7-filters-panel__reset" data-v7-filter-reset>Reset</button>
+    <button type="button" class="v7-filters-panel__reset" data-v7-filter-reset data-hint="Clear the filters on this list.">Reset</button>
   </div>
 
   {% if filter_mode == 'jobs' %}
   <div class="v7-filter-group">
     <span class="v7-filter-group__label">Working schedule</span>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="full"> Full time</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="part"> Part time</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="internship"> Internship</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="contract"> Contract</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="temporary"> Temporary</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="full" data-hint="Show full-time jobs."> Full time</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="part" data-hint="Show part-time jobs."> Part time</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="internship" data-hint="Show internship jobs."> Internship</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="contract" data-hint="Show contract jobs."> Contract</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="temporary" data-hint="Show temporary jobs."> Temporary</label>
   </div>
   <div class="v7-filter-group">
     <span class="v7-filter-group__label">Employment setup</span>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="location" value="on-site"> On-site</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="location" value="hybrid"> Hybrid</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="location" value="remote"> Remote</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="location" value="flexible"> Flexible</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="setup" value="on-site" data-hint="Show jobs without remote, hybrid, or flexible location labels."> On-site</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="setup" value="hybrid" data-hint="Show jobs that mention hybrid work."> Hybrid</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="setup" value="remote" data-hint="Show jobs that mention remote work."> Remote</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="setup" value="flexible" data-hint="Show jobs that mention flexible work."> Flexible</label>
   </div>
   {% elif filter_mode == 'applicants' %}
   <div class="v7-filter-group">
     <span class="v7-filter-group__label">Application stage</span>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="submitted"> Submitted</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="under_review"> Under review</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="shortlisted"> Shortlisted</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="interview"> Interview</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="hired"> Hired</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="rejected"> Rejected</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="not_selected"> Not selected</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="submitted" data-hint="Show submitted applications."> Submitted</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="under_review" data-hint="Show applications under review."> Under review</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="shortlisted" data-hint="Show shortlisted applications."> Shortlisted</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="interview" data-hint="Show applications at interview stage."> Interview</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="hired" data-hint="Show hired applicants."> Hired</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="rejected" data-hint="Show rejected applications."> Rejected</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="not_selected" data-hint="Show applications marked not selected."> Not selected</label>
   </div>
   {% if request.resolver_match.url_name == 'application_list' %}
   <div class="v7-filter-group">
     <span class="v7-filter-group__label">Screening score tier</span>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="strong"> Strong Match (80%+)</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="qualified"> Qualified (60-79%)</label>
-    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="review"> Needs Review (&lt;60%)</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="strong" data-hint="Show screening scores of 80% or higher."> Strong Match (80%+)</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="qualified" data-hint="Show screening scores from 60% to 79%."> Qualified (60-79%)</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="review" data-hint="Show screening scores below 60%."> Needs Review (&lt;60%)</label>
   </div>
   {% endif %}
   {% else %}

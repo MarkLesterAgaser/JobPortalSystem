@@ -33,10 +33,12 @@
   </div>
 </div>
 
+{% if user_role == 'employer' %}
 {% with current_status=application.status|lower %}
 {% include 'partials/stage_stepper.html' %}
 {% endwith %}
 {% include 'partials/application_history.html' %}
+{% endif %}
 
 <div class="grid-2">
   <section class="card">
