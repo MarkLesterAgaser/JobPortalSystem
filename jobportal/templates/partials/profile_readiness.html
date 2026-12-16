@@ -1,0 +1,23 @@
+<section class="v7-readiness-card" aria-label="Profile readiness" data-v7-readiness>
+  <div class="v7-readiness__top">
+    <h2 class="v7-readiness__title">Profile Readiness</h2>
+    <span class="v7-readiness__pct" data-v7-readiness-percent>0% Complete</span>
+  </div>
+  <div class="v7-readiness__bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+    <div class="v7-readiness__fill" data-v7-readiness-fill style="width:0%"></div>
+  </div>
+  <div class="v7-readiness__items">
+    <a href="{% url 'applicant_resume' applicant.pk %}" class="v7-readiness__chip{% if profile.resume %} is-complete{% else %} is-missing{% endif %}" data-v7-ready="{% if profile.resume %}true{% else %}false{% endif %}" data-hint="Upload or replace your resume.">
+      {% if profile.resume %}&#10003;{% else %}+{% endif %} Resume
+    </a>
+    <a href="{% url 'applicant_skills' applicant.pk %}" class="v7-readiness__chip{% if profile.skills %} is-complete{% else %} is-missing{% endif %}" data-v7-ready="{% if profile.skills %}true{% else %}false{% endif %}" data-hint="Add your skills to your profile.">
+      {% if profile.skills %}&#10003;{% else %}+{% endif %} Skills
+    </a>
+    <a href="{% url 'applicant_education' applicant.pk %}" class="v7-readiness__chip{% if profile.education %} is-complete{% else %} is-missing{% endif %}" data-v7-ready="{% if profile.education %}true{% else %}false{% endif %}" data-hint="Add your education background.">
+      {% if profile.education %}&#10003;{% else %}+{% endif %} Education
+    </a>
+    <a href="{% url 'applicant_skills' applicant.pk %}" class="v7-readiness__chip{% if profile.work_experience %} is-complete{% else %} is-missing{% endif %}" data-v7-ready="{% if profile.work_experience %}true{% else %}false{% endif %}" data-hint="Add your work experience.">
+      {% if profile.work_experience %}&#10003;{% else %}+{% endif %} Experience
+    </a>
+  </div>
+</section>

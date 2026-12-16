@@ -1,0 +1,24 @@
+<div class="v7-stepper-card" aria-label="Application progress stages">
+  <div class="v7-stepper">
+    <div class="v7-stepper__step{% if current_status == 'submitted' %} is-current{% else %} is-done{% endif %}">
+      <span class="v7-stepper__dot">{% if current_status == 'submitted' %}1{% else %}&#10003;{% endif %}</span>
+      <span class="v7-stepper__label">Applied</span>
+    </div>
+    <div class="v7-stepper__step{% if current_status == 'under_review' %} is-current{% elif current_status == 'shortlisted' or current_status == 'interview' or current_status == 'hired' %} is-done{% endif %}">
+      <span class="v7-stepper__dot">{% if current_status == 'under_review' %}2{% elif current_status == 'shortlisted' or current_status == 'interview' or current_status == 'hired' %}&#10003;{% else %}2{% endif %}</span>
+      <span class="v7-stepper__label">Screening</span>
+    </div>
+    <div class="v7-stepper__step{% if current_status == 'shortlisted' %} is-current{% elif current_status == 'interview' or current_status == 'hired' %} is-done{% endif %}">
+      <span class="v7-stepper__dot">{% if current_status == 'interview' or current_status == 'hired' %}&#10003;{% else %}3{% endif %}</span>
+      <span class="v7-stepper__label">Shortlisted</span>
+    </div>
+    <div class="v7-stepper__step{% if current_status == 'interview' %} is-current{% elif current_status == 'hired' %} is-done{% endif %}">
+      <span class="v7-stepper__dot">{% if current_status == 'hired' %}&#10003;{% else %}4{% endif %}</span>
+      <span class="v7-stepper__label">Interview</span>
+    </div>
+    <div class="v7-stepper__step{% if current_status == 'hired' %} is-current is-done{% elif current_status == 'rejected' or current_status == 'not_selected' %} is-terminal{% endif %}">
+      <span class="v7-stepper__dot">{% if current_status == 'hired' %}&#10003;{% elif current_status == 'rejected' or current_status == 'not_selected' %}&times;{% else %}5{% endif %}</span>
+      <span class="v7-stepper__label">{% if current_status == 'rejected' or current_status == 'not_selected' %}Not selected{% else %}Hired{% endif %}</span>
+    </div>
+  </div>
+</div>

@@ -69,33 +69,41 @@
   </details>
 </form>
 
-<section class="cats">
-  <h3>Popular categories</h3>
-  <div class="cat-grid">
-    <a class="cat-tile{% if not category %} active{% endif %}" href="{{ all_url }}">
-      <span class="cat-ico"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg></span>
-      <span class="cat-name">All categories</span>
-    </a>
-    {% for c in category_tiles %}
-    <a class="cat-tile{% if c.active %} active{% endif %}" href="{{ c.url }}">
-      <span class="cat-ico"><svg class="ico" aria-hidden="true"><use href="#i-{{ c.icon }}"/></svg></span>
-      <span class="cat-name">{{ c.name }}</span>
-      <span class="cat-count">{{ c.count }}</span>
-    </a>
-    {% endfor %}
+<div class="v7-browse-shell">
+  {% include 'partials/filters_sidebar.html' with filter_mode='jobs' %}
+  <div class="v7-browse-content">
+    <section class="cats">
+      <h3>Popular categories</h3>
+      <div class="cat-grid">
+        <a class="cat-tile{% if not category %} active{% endif %}" href="{{ all_url }}">
+          <span class="cat-ico"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg></span>
+          <span class="cat-name">All categories</span>
+        </a>
+        {% for c in category_tiles %}
+        <a class="cat-tile{% if c.active %} active{% endif %}" href="{{ c.url }}">
+          <span class="cat-ico"><svg class="ico" aria-hidden="true"><use href="#i-{{ c.icon }}"/></svg></span>
+          <span class="cat-name">{{ c.name }}</span>
+          <span class="cat-count">{{ c.count }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="v7-section-header">
+      <div class="v7-section-header__left">
+        <h2 class="v7-section-header__title">Open jobs</h2>
+        <span class="v7-count-pill" data-v7-result-count>{{ result_total }}</span>
+      </div>
+    </div>
+    {% if has_filters %}<p class="result-count">Showing {{ result_total }} of {{ open_total }} open job{{ open_total|pluralize }}. <a href="{% url 'job_search' %}">Clear all</a></p>{% endif %}
+
+    <div class="job-cards-grid">
+      {% for j in jobs %}
+        {% include 'partials/job_card.html' with job=j %}
+      {% empty %}
+      <span class="empty"><svg class="ico" aria-hidden="true"><use href="#i-cat"/></svg>No open jobs match your search. The kitty looked everywhere.</span>
+      {% endfor %}
+    </div>
   </div>
-</section>
-
-<p class="result-count">
-  Showing {{ result_total }} of {{ open_total }} open job{{ open_total|pluralize }}.
-  {% if has_filters %}<a href="{% url 'job_search' %}">Clear all</a>{% endif %}
-</p>
-
-<div class="job-cards-grid">
-  {% for j in jobs %}
-    {% include 'partials/job_card.html' with job=j only %}
-  {% empty %}
-  <span class="empty"><svg class="ico" aria-hidden="true"><use href="#i-cat"/></svg>No open jobs match your search. The kitty looked everywhere.</span>
-  {% endfor %}
 </div>
 {% endblock %}

@@ -1,10 +1,11 @@
 /* ==========================================================================
-   JobPortalSystem — Requested UI Updates Only (v2)
+   JobPortalSystem — Design v7 Sleek Interactive Controller (v3)
    1. Whole-number (step="1") spinner stepping on numeric inputs
    2. Hover & focus action hint tooltips (data-hint)
-   3. Action pop-ups placed directly below action buttons (e.g. Screen
-      application / Enter scores / Shortlist / Reject) with entrance/exit
-      animation and a decreasing bottom countdown progress bar
+   3. Action pop-ups placed directly below action buttons + decreasing bar
+   4. Global Esc key dismissal for open pop-ups, tooltips & modals
+   5. Live Top-Bar + Left Checkbox Filtering across cards & tables
+   6. Score Tier Badges (Strong Match, Qualified, Needs Review)
    ========================================================================== */
 
 (function () {
@@ -14,16 +15,19 @@
     initIntegerNumberInputs();
     initActionHints();
     initActionButtonPopups();
+    initEscapeKeyDismissal();
+    initSleekFilters();
+    initScoreTierBadges();
+    initProfileReadiness();
   });
 
   /* ------------------------------------------------------------------------
-     1. Ensure numeric spinner arrows step by 1 instead of 0.01 decimals
+     1. Whole-Number Spinner Stepping (step="1")
      ------------------------------------------------------------------------ */
   function initIntegerNumberInputs() {
     var numberInputs = document.querySelectorAll('input[type="number"]');
     numberInputs.forEach(function (input) {
       if (input.hasAttribute("data-allow-decimal")) return;
-
       var step = (input.getAttribute("step") || "").trim().toLowerCase();
       if (!step || step === "any" || step === "0.01" || step === "0.1" || step === "0.001") {
         input.setAttribute("step", "1");
@@ -52,7 +56,7 @@
       { match: /^enter scores?$/i, hint: "Input or update weighted screening rubric scores." },
       { match: /^save scores?$/i, hint: "Save these weighted screening scores and recalculate the applicant's total." },
       { match: /^cancel$/i, hint: "Discard unsaved changes and return to the previous view." },
-      { match: /^details$/i, hint: "Open full job requirements, salary details, and application options." },
+      { match: /^details$/i, hint: "Open full details, criteria, and workflow actions." },
       { match: /^apply( now)?$/i, hint: "Submit an application for this position." },
       { match: /^shortlist$/i, hint: "Advance this applicant to the shortlisted stage." },
       { match: /^schedule interview$/i, hint: "Set an interview date, time, and format for this applicant." },
@@ -87,16 +91,11 @@
       var rect = target.getBoundingClientRect();
       var tipRect = tooltip.getBoundingClientRect();
       var gap = 8;
-
       var top = rect.top - tipRect.height - gap;
-      if (top < 8) {
-        top = rect.bottom + gap;
-      }
-
+      if (top < 8) top = rect.bottom + gap;
       var left = rect.left + (rect.width / 2) - (tipRect.width / 2);
       var maxLeft = window.innerWidth - tipRect.width - 10;
       left = Math.max(10, Math.min(left, maxLeft));
-
       tooltip.style.top = Math.round(top) + "px";
       tooltip.style.left = Math.round(left) + "px";
     }
@@ -117,18 +116,13 @@
 
     document.addEventListener("mouseover", function (e) {
       var target = e.target.closest("[data-hint]");
-      if (!target) return;
-      if (target !== activeTarget) {
-        showTooltip(target);
-      }
+      if (target && target !== activeTarget) showTooltip(target);
     });
 
     document.addEventListener("mouseout", function (e) {
       if (!activeTarget) return;
       var related = e.relatedTarget ? e.relatedTarget.closest("[data-hint]") : null;
-      if (related !== activeTarget) {
-        hideTooltip();
-      }
+      if (related !== activeTarget) hideTooltip();
     });
 
     document.addEventListener("focusin", function (e) {
@@ -136,12 +130,10 @@
       if (target) showTooltip(target);
     });
 
-    document.addEventListener("focusout", function () {
-      hideTooltip();
-    });
-
+    document.addEventListener("focusout", hideTooltip);
     window.addEventListener("scroll", hideTooltip, true);
     window.addEventListener("resize", hideTooltip);
+    window.v7HideTooltip = hideTooltip;
   }
 
   /* ------------------------------------------------------------------------
@@ -150,7 +142,6 @@
   function initActionButtonPopups() {
     var tracked = new WeakSet();
 
-    // Locate the action button row (e.g. Screen application / Enter scores / Shortlist / Reject)
     function findActionButtonsAnchor() {
       var explicit = document.querySelector("[data-v7-popup-anchor], .page-actions, .header-actions, .action-buttons");
       if (explicit) return explicit;
@@ -158,16 +149,13 @@
       var actionPattern = /^(screen application|enter scores?|shortlist|schedule interview|reject|hire|edit job|close job)$/i;
       var controls = document.querySelectorAll("main button, main a, .content button, .content a, button, a.btn");
       for (var i = 0; i < controls.length; i++) {
-        // Skip sidebar links
-        if (controls[i].closest("aside, nav, .sidebar")) continue;
+        if (controls[i].closest("aside, nav, .sidebar, .v7-topbar")) continue;
         var text = (controls[i].textContent || "").trim().replace(/\s+/g, " ");
         if (actionPattern.test(text)) {
-          // Walk up to the row container holding the group of action buttons
           var parent = controls[i].parentElement;
           while (parent && parent !== document.body) {
             var siblingBtns = parent.querySelectorAll("button, a.btn, a[href]");
             if (siblingBtns.length >= 2) {
-              // If parent sits inside a flex header row (title left, buttons right), insert after the header row
               var grandParent = parent.parentElement;
               if (grandParent) {
                 var gpStyle = window.getComputedStyle(grandParent);
@@ -212,11 +200,13 @@
       if (!el || el.classList.contains("v7-toast-is-dismissing")) return;
       el.classList.add("v7-toast-is-dismissing");
       window.setTimeout(function () {
-        if (el && el.parentNode) {
-          el.parentNode.removeChild(el);
-        }
+        if (el && el.parentNode) el.parentNode.removeChild(el);
       }, 250);
     }
+
+    window.v7DismissAllPopups = function () {
+      document.querySelectorAll(".v7-popup-card").forEach(dismissToast);
+    };
 
     function attachProgressAndTimer(el) {
       if (!el || tracked.has(el)) return;
@@ -230,7 +220,6 @@
                     el.classList.contains("toast-error");
       var durationMs = isError ? 7000 : 4500;
 
-      // Add decreasing bottom progress bar if not already present
       if (!el.querySelector(".v7-popup-progress")) {
         var progressWrap = document.createElement("div");
         progressWrap.className = "v7-popup-progress";
@@ -246,9 +235,7 @@
 
       var remaining = durationMs;
       var startedAt = Date.now();
-      var timer = window.setTimeout(function () {
-        dismissToast(el);
-      }, remaining);
+      var timer = window.setTimeout(function () { dismissToast(el); }, remaining);
 
       el.addEventListener("mouseenter", function () {
         window.clearTimeout(timer);
@@ -257,9 +244,7 @@
 
       el.addEventListener("mouseleave", function () {
         startedAt = Date.now();
-        timer = window.setTimeout(function () {
-          dismissToast(el);
-        }, remaining);
+        timer = window.setTimeout(function () { dismissToast(el); }, remaining);
       });
 
       var closeBtns = el.querySelectorAll(".btn-close, .close, [data-dismiss], [data-bs-dismiss], button[aria-label*='Close' i]");
@@ -274,7 +259,6 @@
 
     function relocateAndEnhancePopups(root) {
       if (!root || !root.querySelectorAll) return;
-
       var candidates = root.querySelectorAll(
         ".toast, .v7-toast, .toast-container > *, .messages .alert, .flash-messages .alert, .messages > li, .messages > div, [role='status'], [role='alert']"
       );
@@ -282,26 +266,18 @@
       var slot = null;
       candidates.forEach(function (el) {
         if (el.id === "v7ConfirmBackdrop" || el.closest("#v7ConfirmBackdrop")) return;
-        if (el.closest("aside, nav, .sidebar")) return;
-
+        if (el.closest("aside, nav, .sidebar, .v7-topbar")) return;
         var text = (el.textContent || "").trim();
         if (!text) return;
 
-        if (!slot) {
-          slot = getOrCreatePopupSlot();
-        }
-
-        // Clear inline fixed top-right coordinates so it sits cleanly below the action buttons
+        if (!slot) slot = getOrCreatePopupSlot();
         el.style.position = "relative";
         el.style.top = "auto";
         el.style.right = "auto";
         el.style.bottom = "auto";
         el.style.left = "auto";
 
-        if (el.parentElement !== slot) {
-          slot.appendChild(el);
-        }
-
+        if (el.parentElement !== slot) slot.appendChild(el);
         attachProgressAndTimer(el);
       });
     }
@@ -320,5 +296,172 @@
       });
       observer.observe(document.body, { childList: true, subtree: true });
     }
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Global Esc Key Dismissal for Pop-ups, Tooltips & Modals
+     ------------------------------------------------------------------------ */
+  function initEscapeKeyDismissal() {
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (typeof window.v7HideTooltip === "function") window.v7HideTooltip();
+      if (typeof window.v7DismissAllPopups === "function") window.v7DismissAllPopups();
+
+      var confirmBackdrop = document.getElementById("v7ConfirmBackdrop");
+      if (confirmBackdrop && confirmBackdrop.classList.contains("is-open")) {
+        var cancelButton = document.getElementById("v7ConfirmCancel");
+        if (cancelButton) cancelButton.click();
+      }
+
+      document.querySelectorAll(".v7-modal-backdrop.is-open, .modal.show").forEach(function (modal) {
+        if (modal.id === "v7ConfirmBackdrop") return;
+        modal.classList.remove("is-open", "show");
+        modal.setAttribute("aria-hidden", "true");
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Sleek Top-Bar + Left Checkbox Live Filtering
+     ------------------------------------------------------------------------ */
+  function initSleekFilters() {
+    var searchInput = document.querySelector("[data-v7-filter-search]");
+    var locationSelect = document.querySelector("[data-v7-filter-location]");
+    var categorySelect = document.querySelector("[data-v7-filter-category]");
+    var typeSelect = document.querySelector("[data-v7-filter-type]");
+    var rangeInput = document.querySelector("[data-v7-filter-range]");
+    var rangeLabel = document.querySelector("[data-v7-filter-range-val]");
+    var resetBtn = document.querySelector("[data-v7-filter-reset]");
+    var checkboxes = document.querySelectorAll(".v7-filters-panel input[type='checkbox']");
+    var countPill = document.querySelector("[data-v7-result-count]");
+
+    if (rangeInput && rangeLabel) {
+      rangeInput.addEventListener("input", function () {
+        var val = Number(rangeInput.value || 0);
+        rangeLabel.textContent = val > 0 ? ("Up to " + val.toLocaleString()) : "Any";
+        applyFilters();
+      });
+    }
+
+    function applyFilters() {
+      var items = document.querySelectorAll("[data-v7-filter-item]");
+      if (!items.length) return;
+
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+      var loc = locationSelect ? locationSelect.value.trim().toLowerCase() : "";
+      var cat = categorySelect ? categorySelect.value.trim().toLowerCase() : "";
+      var empType = typeSelect ? typeSelect.value.trim().toLowerCase() : "";
+      var maxVal = rangeInput ? Number(rangeInput.value || 0) : 0;
+
+      // Group checked sidebar checkboxes by data-filter-group
+      var groupedChecks = {};
+      checkboxes.forEach(function (cb) {
+        if (!cb.checked) return;
+        var grp = cb.getAttribute("data-filter-group") || "default";
+        if (!groupedChecks[grp]) groupedChecks[grp] = [];
+        groupedChecks[grp].push(cb.value.trim().toLowerCase());
+      });
+
+      var visibleCount = 0;
+      items.forEach(function (item) {
+        var text = (item.textContent || "").toLowerCase();
+        var itemLoc = (item.getAttribute("data-location") || text).toLowerCase();
+        var itemCat = (item.getAttribute("data-category") || text).toLowerCase();
+        var itemType = (item.getAttribute("data-type") || text).toLowerCase();
+        var itemNum = Number(item.getAttribute("data-numeric-val") || 0);
+
+        var match = true;
+        if (q && text.indexOf(q) === -1) match = false;
+        if (match && loc && itemLoc.indexOf(loc) === -1) match = false;
+        if (match && cat && itemCat.indexOf(cat) === -1) match = false;
+        if (match && empType && itemType.indexOf(empType) === -1) match = false;
+        if (match && maxVal > 0 && itemNum > maxVal) match = false;
+
+        if (match) {
+          Object.keys(groupedChecks).forEach(function (grp) {
+            var allowed = groupedChecks[grp];
+            if (!allowed.length) return;
+            var grpVal = (item.getAttribute("data-" + grp) || text).toLowerCase();
+            var anyHit = allowed.some(function (v) { return grpVal.indexOf(v) !== -1; });
+            if (!anyHit) match = false;
+          });
+        }
+
+        item.style.display = match ? "" : "none";
+        if (match) visibleCount++;
+      });
+
+      if (countPill) countPill.textContent = String(visibleCount);
+    }
+
+    [searchInput, locationSelect, categorySelect, typeSelect].forEach(function (ctrl) {
+      if (!ctrl) return;
+      ctrl.addEventListener("input", applyFilters);
+      ctrl.addEventListener("change", applyFilters);
+    });
+
+    checkboxes.forEach(function (cb) {
+      cb.addEventListener("change", applyFilters);
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        if (searchInput) searchInput.value = "";
+        if (locationSelect) locationSelect.value = "";
+        if (categorySelect) categorySelect.value = "";
+        if (typeSelect) typeSelect.value = "";
+        if (rangeInput) {
+          rangeInput.value = "0";
+          if (rangeLabel) rangeLabel.textContent = "Any";
+        }
+        checkboxes.forEach(function (cb) { cb.checked = false; });
+        applyFilters();
+      });
+    }
+
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Score Tier Pills (Strong Match, Qualified, Needs Review)
+     ------------------------------------------------------------------------ */
+  function initScoreTierBadges() {
+    document.querySelectorAll("[data-v7-score]").forEach(function (el) {
+      if (el.querySelector(".v7-tier-pill")) return;
+      var raw = parseFloat((el.getAttribute("data-v7-score") || el.textContent || "").replace(/[^0-9.]/g, ""));
+      if (isNaN(raw)) return;
+
+      var pill = document.createElement("span");
+      pill.className = "v7-tier-pill";
+      if (raw >= 80) {
+        pill.classList.add("v7-tier-pill--strong");
+        pill.textContent = "Strong Match";
+      } else if (raw >= 60) {
+        pill.classList.add("v7-tier-pill--qualified");
+        pill.textContent = "Qualified";
+      } else {
+        pill.classList.add("v7-tier-pill--review");
+        pill.textContent = "Needs Review";
+      }
+      el.setAttribute("data-tier", raw >= 80 ? "strong" : raw >= 60 ? "qualified" : "review");
+      el.appendChild(pill);
+    });
+  }
+
+  function initProfileReadiness() {
+    document.querySelectorAll("[data-v7-readiness]").forEach(function (card) {
+      var items = card.querySelectorAll("[data-v7-ready]");
+      if (!items.length) return;
+      var complete = 0;
+      items.forEach(function (item) {
+        if (item.getAttribute("data-v7-ready") === "true") complete++;
+      });
+      var percent = Math.round(complete * 100 / items.length);
+      var label = card.querySelector("[data-v7-readiness-percent]");
+      var bar = card.querySelector("[role='progressbar']");
+      var fill = card.querySelector("[data-v7-readiness-fill]");
+      if (label) label.textContent = percent + "% Complete";
+      if (bar) bar.setAttribute("aria-valuenow", String(percent));
+      if (fill) fill.style.width = percent + "%";
+    });
   }
 })();

@@ -62,7 +62,7 @@
     <td>{{ a.screening.skills_score }}</td>
     <td>{{ a.screening.certifications_score }}</td>
     <td>{{ a.screening.resume_score }}</td>
-    <td>{{ a.screening.total_score }}</td>
+    <td><span data-v7-score="{{ a.screening.total_score }}">{{ a.screening.total_score }}</span></td>
     <td><span class="status-pill status-pill--{{ a.screening.status|slugify }}">{{ a.screening.get_status_display }}</span></td>
   </tr>
   {% empty %}

@@ -59,7 +59,7 @@
     <td>{{ a.job_post.title }}</td>
     <td>{{ a.job_post.employer.company_name }}</td>
     <td>{{ a.application_date|date:"M j, Y" }}</td>
-    <td>{% if a.screening %}{{ a.screening.total_score }}{% else %}Not scored{% endif %}</td>
+    <td>{% if a.screening %}<span data-v7-score="{{ a.screening.total_score }}">{{ a.screening.total_score }}</span>{% else %}Not scored{% endif %}</td>
     <td><span class="status-pill status-pill--{{ a.status|slugify }}">{{ a.get_status_display }}</span></td>
   </tr>
   {% empty %}

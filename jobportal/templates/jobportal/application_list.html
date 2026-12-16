@@ -21,28 +21,46 @@
   <a class="btn" href="{% url 'shortlist_list' %}" style="margin-left:auto;">View shortlist</a>
 </form>
 
-<table class="table-v7">
-  <tr>
-    <th>Number</th><th>Applicant</th><th>Job</th><th>Employer</th>
-    <th>Applied</th><th class="num">Score</th><th>Status</th><th>Actions</th>
-  </tr>
-  {% for a in applications %}
-  <tr>
-    <td>{{ a.application_number }}</td>
-    <td>{{ a.applicant.first_name }} {{ a.applicant.last_name }}</td>
-    <td>{{ a.job_post.title }}</td>
-    <td>{{ a.job_post.employer.company_name }}</td>
-    <td>{{ a.application_date|date:"M j, Y" }}</td>
-    <td class="num">{% if a.screening %}{{ a.screening.total_score }}{% else %}Not scored{% endif %}</td>
-    <td>
-      <span class="status-pill status-pill--{{ a.status|slugify }}">
-        {{ a.get_status_display }}
-      </span>
-    </td>
-    <td><a href="{% url 'application_detail' a.pk %}">View</a></td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="8"><span class="empty"><svg class="ico" aria-hidden="true"><use href="#i-cat"/></svg>No applications yet. The kitty is keeping watch.</span></td></tr>
-  {% endfor %}
-</table>
+<div class="v7-browse-shell">
+  {% include 'partials/filters_sidebar.html' with filter_mode='applicants' %}
+  <div class="v7-browse-content">
+    <div class="v7-section-header">
+      <div class="v7-section-header__left">
+        <h2 class="v7-section-header__title">Applications</h2>
+        <span class="v7-count-pill" data-v7-result-count>{{ applications|length }}</span>
+      </div>
+    </div>
+    <table class="table-v7">
+      <thead>
+        <tr>
+          <th>Number</th><th>Applicant</th><th>Job</th><th>Employer</th>
+          <th>Applied</th><th class="num">Score</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for a in applications %}
+      <tr data-v7-filter-item
+          data-title="{{ a.applicant.first_name }} {{ a.applicant.last_name }} {{ a.job_post.title }} {{ a.application_number }}"
+          data-location="{{ a.job_post.location|default:'' }}"
+          data-category="{{ a.status }}"
+          data-type="{% if a.screening %}{% if a.screening.total_score >= 80 %}strong{% elif a.screening.total_score >= 60 %}qualified{% else %}review{% endif %}{% endif %}"
+          data-status="{{ a.status }}"
+          data-tier="{% if a.screening %}{% if a.screening.total_score >= 80 %}strong{% elif a.screening.total_score >= 60 %}qualified{% else %}review{% endif %}{% endif %}"
+          data-numeric-val="{% if a.screening %}{{ a.screening.total_score }}{% else %}0{% endif %}">
+        <td>{{ a.application_number }}</td>
+        <td>{{ a.applicant.first_name }} {{ a.applicant.last_name }}</td>
+        <td>{{ a.job_post.title }}</td>
+        <td>{{ a.job_post.employer.company_name }}</td>
+        <td>{{ a.application_date|date:"M j, Y" }}</td>
+        <td class="num">{% if a.screening %}<span data-v7-score="{{ a.screening.total_score }}">{{ a.screening.total_score }}</span>{% else %}Not scored{% endif %}</td>
+        <td><span class="status-pill status-pill--{{ a.status|slugify }}">{{ a.get_status_display }}</span></td>
+        <td><a href="{% url 'application_detail' a.pk %}">View</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8"><span class="empty"><svg class="ico" aria-hidden="true"><use href="#i-cat"/></svg>No applications yet. The kitty is keeping watch.</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

@@ -18,24 +18,40 @@
   <a class="btn gray" href="{% url 'applicant_profile' applicant.pk %}" style="margin-left:auto;">Back to profile</a>
 </form>
 
-<table class="table-v7">
-  <tr>
-    <th>Number</th><th>Job</th><th>Employer</th><th>Date applied</th><th>Status</th>
-  </tr>
-  {% for a in applications %}
-  <tr>
-    <td><a href="{% url 'application_confirmation' a.pk %}">{{ a.application_number }}</a></td>
-    <td>{{ a.job_post.title }}</td>
-    <td>{{ a.job_post.employer.company_name }}</td>
-    <td>{{ a.application_date|date:"F j, Y" }}</td>
-    <td>
-      <span class="status-pill status-pill--{{ a.status|slugify }}">
-        {{ a.get_status_display }}
-      </span>
-    </td>
-  </tr>
-  {% empty %}
-  <tr><td colspan="5">No applications found.</td></tr>
-  {% endfor %}
-</table>
+<div class="v7-browse-shell">
+  {% include 'partials/filters_sidebar.html' with filter_mode='applicants' %}
+  <div class="v7-browse-content">
+    <div class="v7-section-header">
+      <div class="v7-section-header__left">
+        <h2 class="v7-section-header__title">My applications</h2>
+        <span class="v7-count-pill" data-v7-result-count>{{ applications|length }}</span>
+      </div>
+    </div>
+    <table class="table-v7">
+      <thead>
+        <tr><th>Number</th><th>Job</th><th>Employer</th><th>Date applied</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+      {% for a in applications %}
+      <tr data-v7-filter-item
+          data-title="{{ a.job_post.title }} {{ a.application_number }} {{ a.job_post.employer.company_name }}"
+          data-location="{{ a.job_post.location|default:'' }}"
+          data-category="{{ a.status }}"
+          data-type=""
+          data-status="{{ a.status }}"
+          data-tier="unscored"
+          data-numeric-val="0">
+        <td><a href="{% url 'application_confirmation' a.pk %}">{{ a.application_number }}</a></td>
+        <td>{{ a.job_post.title }}</td>
+        <td>{{ a.job_post.employer.company_name }}</td>
+        <td>{{ a.application_date|date:"F j, Y" }}</td>
+        <td><span class="status-pill status-pill--{{ a.status|slugify }}">{{ a.get_status_display }}</span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">No applications found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

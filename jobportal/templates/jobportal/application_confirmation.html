@@ -12,6 +12,11 @@
   </div>
 </div>
 
+{% with current_status=application.status|lower %}
+{% include 'partials/stage_stepper.html' %}
+{% endwith %}
+{% include 'partials/application_history.html' %}
+
 <div class="grid-2">
   <section class="card">
     <h3>{{ application.application_number }}</h3>

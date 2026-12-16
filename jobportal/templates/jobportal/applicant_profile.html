@@ -21,6 +21,9 @@
 </div>
 
 <div class="grid-2">
+  {% if user_role == 'applicant' %}
+  <div class="wide">{% include 'partials/profile_readiness.html' %}</div>
+  {% else %}
   <section class="card wide">
     <div class="card-head">
       <h3>Profile completion</h3>
@@ -29,6 +32,7 @@
     <div class="meter"><span style="width:{{ completion }}%"></span></div>
     {% if missing %}<p class="muted">Still missing {{ missing|join:", " }}.</p>{% endif %}
   </section>
+  {% endif %}
 
   <section class="card">
     <h3>Contact</h3>

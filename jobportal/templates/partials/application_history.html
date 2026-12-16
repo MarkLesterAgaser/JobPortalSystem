@@ -1,0 +1,15 @@
+<section class="v7-history-card" aria-label="Application status history">
+  <h3 class="v7-history-card__title">Application Timeline</h3>
+  <ol class="v7-timeline">
+    <li class="v7-timeline__item">
+      <span class="v7-timeline__status">Submitted</span>
+      <time class="v7-timeline__time" datetime="{{ application.application_date|date:'c' }}">{{ application.application_date|date:"M j, Y g:i A" }}</time>
+    </li>
+    {% if application.status != 'submitted' %}
+    <li class="v7-timeline__item">
+      <span class="v7-timeline__status">Current status: {{ application.get_status_display }}</span>
+      <span class="v7-timeline__time">Transition time not recorded</span>
+    </li>
+    {% endif %}
+  </ol>
+</section>

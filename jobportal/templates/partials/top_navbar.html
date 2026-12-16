@@ -1,0 +1,159 @@
+{% load assets %}
+<header class="v7-topbar">
+  <div class="v7-topbar__inner">
+    <div class="v7-topbar__nav-row">
+      <a href="{% url 'landing' %}" class="v7-topbar__brand" data-hint="Return to the portal home.">
+        <img src="{% asset 'jobportal/logo.svg' %}" alt="" width="40" height="40">
+        <span>The Employed Kitty</span>
+      </a>
+
+      <nav class="v7-topbar__links" aria-label="Primary navigation">
+        {% if 'dashboard' in can_open %}
+        <a href="{% url 'dashboard' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'dashboard' %} is-active{% endif %}">Dashboard</a>
+        {% endif %}
+        {% if 'jobpost_list' in can_open %}
+        <a href="{% url 'jobpost_list' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'jobpost_list' %} is-active{% endif %}">Job posts</a>
+        {% endif %}
+        {% if 'job_search' in can_open %}
+        <a href="{% url 'job_search' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'job_search' %} is-active{% endif %}">{% if user_role == 'applicant' %}Find jobs{% else %}Browse jobs{% endif %}</a>
+        {% endif %}
+        {% if 'application_list' in can_open %}
+        <a href="{% url 'application_list' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'application_list' or request.resolver_match.url_name == 'application_detail' %} is-active{% endif %}">Applications</a>
+        {% endif %}
+        {% if my_applicant_id %}
+        <a href="{% url 'applicant_applications' my_applicant_id %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'applicant_applications' %} is-active{% endif %}">My applications</a>
+        <a href="{% url 'applicant_profile' my_applicant_id %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'applicant_profile' %} is-active{% endif %}">My profile</a>
+        {% endif %}
+        {% if 'interview_list' in can_open %}
+        <a href="{% url 'interview_list' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'interview_list' %} is-active{% endif %}">Interviews</a>
+        {% endif %}
+        {% if 'hiring_list' in can_open %}
+        <a href="{% url 'hiring_list' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'hiring_list' %} is-active{% endif %}">Hiring</a>
+        {% endif %}
+        {% if 'applicant_list' in can_open %}
+        <a href="{% url 'applicant_list' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'applicant_list' %} is-active{% endif %}">Applicants</a>
+        {% endif %}
+        {% if 'employer_list' in can_open %}
+        <a href="{% url 'employer_list' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'employer_list' %} is-active{% endif %}">Employers</a>
+        {% endif %}
+        {% if 'report_index' in can_open %}
+        <a href="{% url 'report_index' %}" class="v7-topbar__link{% if 'report' in request.resolver_match.url_name %} is-active{% endif %}">Reports</a>
+        {% endif %}
+        {% if 'category_list' in can_open %}
+        <a href="{% url 'category_list' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'category_list' %} is-active{% endif %}">Categories</a>
+        {% endif %}
+        {% if 'notification_list' in can_open %}
+        <a href="{% url 'notification_list' %}" class="v7-topbar__link{% if request.resolver_match.url_name == 'notification_list' %} is-active{% endif %}">Notifications</a>
+        {% endif %}
+        {% url 'user_list' as users_url %}{% if users_url and 'user_list' in can_open %}
+        <a href="{{ users_url }}" class="v7-topbar__link{% if request.resolver_match.url_name == 'user_list' %} is-active{% endif %}">Users</a>
+        {% endif %}
+      </nav>
+
+      <div class="v7-topbar__right">
+        {% if user.is_authenticated %}
+        <span class="v7-topbar__location">{{ user.username }}{% if user_role %} | {{ user_role|capfirst }}{% endif %}</span>
+        <button type="button" class="icon-btn theme-toggle v7-topbar__icon-btn" aria-label="Switch color theme" title="Switch between light and dark">
+          <svg class="ico i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="ico i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        {% url 'password_change' as password_url %}{% if password_url %}<a class="v7-topbar__icon-btn" href="{{ password_url }}">Password</a>{% endif %}
+        <form method="post" action="{% url 'logout' %}" class="v7-topbar__logout">
+          {% csrf_token %}
+          <button type="submit" class="v7-topbar__icon-btn">Log out</button>
+        </form>
+        {% else %}
+        <a class="v7-topbar__icon-btn" href="{% url 'login' %}">Log in</a>
+        {% endif %}
+        {% if user_role == 'admin' %}<a class="v7-topbar__icon-btn" href="/admin/">Admin</a>{% endif %}
+      </div>
+    </div>
+
+    {% if show_top_filter_bar %}
+      {% if request.resolver_match.url_name == 'job_search' or request.resolver_match.url_name == 'jobpost_list' or request.resolver_match.url_name == 'application_list' or request.resolver_match.url_name == 'applicant_applications' or request.resolver_match.url_name == 'applicant_list' %}
+      <div class="v7-topbar__filter-row" role="search" aria-label="Quick search and filters">
+        <div class="v7-topfilter__item">
+          <span class="v7-topfilter__icon" aria-hidden="true">&#128269;</span>
+          <input type="search" class="v7-topfilter__input" data-v7-filter-search placeholder="Search this list..." aria-label="Search current results">
+        </div>
+        {% if request.resolver_match.url_name == 'job_search' or request.resolver_match.url_name == 'jobpost_list' %}
+        <div class="v7-topfilter__item">
+          <span class="v7-topfilter__icon" aria-hidden="true">&#128205;</span>
+          {% if request.resolver_match.url_name == 'job_search' %}
+          <select class="v7-topfilter__select" data-v7-filter-location aria-label="Location">
+            <option value="">All locations</option>
+            {% for location_name in location_options %}<option value="{{ location_name|lower }}">{{ location_name }}</option>{% endfor %}
+          </select>
+          {% else %}
+          <input type="search" class="v7-topfilter__input" data-v7-filter-location placeholder="Location" aria-label="Filter by job location">
+          {% endif %}
+        </div>
+        <div class="v7-topfilter__item">
+          <span class="v7-topfilter__icon" aria-hidden="true">&#127991;</span>
+          <select class="v7-topfilter__select" data-v7-filter-category aria-label="Category">
+            <option value="">All categories</option>
+            {% for category_item in category_tiles %}<option value="{{ category_item.name|lower }}">{{ category_item.name }}</option>{% endfor %}
+            {% for category_item in categories %}<option value="{{ category_item.name|lower }}">{{ category_item.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="v7-topfilter__item">
+          <span class="v7-topfilter__icon" aria-hidden="true">&#128188;</span>
+          <select class="v7-topfilter__select" data-v7-filter-type aria-label="Employment type">
+            <option value="">All schedules</option>
+            <option value="full_time">Full time</option>
+            <option value="part_time">Part time</option>
+            <option value="internship">Internship</option>
+            <option value="contract">Contract</option>
+            <option value="temporary">Temporary</option>
+          </select>
+        </div>
+        {% else %}
+        <div class="v7-topfilter__item">
+          <span class="v7-topfilter__icon" aria-hidden="true">&#128205;</span>
+          <input type="search" class="v7-topfilter__input" data-v7-filter-location placeholder="Location" aria-label="Filter by job location">
+        </div>
+        <div class="v7-topfilter__item">
+          <span class="v7-topfilter__icon" aria-hidden="true">&#128203;</span>
+          <select class="v7-topfilter__select" data-v7-filter-category aria-label="{% if request.resolver_match.url_name == 'applicant_list' %}Applicant status{% else %}Application stage{% endif %}">
+            {% if request.resolver_match.url_name == 'applicant_list' %}
+            <option value="">All applicant statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            {% else %}
+            <option value="">All stages</option>
+            <option value="submitted">Submitted</option>
+            <option value="under_review">Under review</option>
+            <option value="shortlisted">Shortlisted</option>
+            <option value="interview">Interview</option>
+            <option value="hired">Hired</option>
+            <option value="rejected">Rejected</option>
+            <option value="not_selected">Not selected</option>
+            {% endif %}
+          </select>
+        </div>
+        {% if request.resolver_match.url_name == 'application_list' %}
+        <div class="v7-topfilter__item">
+          <span class="v7-topfilter__icon" aria-hidden="true">&#9733;</span>
+          <select class="v7-topfilter__select" data-v7-filter-type aria-label="Screening score tier">
+            <option value="">All score tiers</option>
+            <option value="strong">Strong Match</option>
+            <option value="qualified">Qualified</option>
+            <option value="review">Needs Review</option>
+          </select>
+        </div>
+        {% endif %}
+        {% endif %}
+        <div class="v7-topfilter__item">
+          <div class="v7-topfilter__range-wrap">
+            <div class="v7-topfilter__range-head">
+              <span>{% if request.resolver_match.url_name == 'job_search' or request.resolver_match.url_name == 'jobpost_list' %}Salary cap{% else %}Score cap{% endif %}</span>
+              <span class="v7-topfilter__range-val" data-v7-filter-range-val>Any</span>
+            </div>
+            <input type="range" class="v7-topfilter__range" data-v7-filter-range min="0" max="{% if request.resolver_match.url_name == 'job_search' or request.resolver_match.url_name == 'jobpost_list' %}100000{% else %}100{% endif %}" step="1" value="0" aria-label="Maximum range">
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</header>

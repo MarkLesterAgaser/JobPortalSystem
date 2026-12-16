@@ -1,5 +1,12 @@
 {# Reusable pastel-header job card for Design v7 #}
-<article class="job-card-v7">
+<article class="job-card-v7"
+         data-v7-filter-item
+         data-title="{{ job.title }}"
+         data-location="{{ job.location|default:'' }}"
+         data-category="{{ job.category.name|default:'' }}"
+         data-type="{{ job.employment_type|default:'' }}"
+         data-status="{{ job.status|default:'' }}"
+         data-numeric-val="{{ job.salary_max|default:job.salary_min|default:0 }}">
   <div class="job-card-v7__top">
     <div class="job-card-v7__meta-row">
       <span class="job-card-v7__date">
@@ -66,4 +73,12 @@
       Details
     </a>
   </div>
+  {% if 'jobpost_edit' in can_open or 'jobpost_requirements' in can_open or 'jobpost_publish' in can_open %}
+  <div class="job-card-v7__actions">
+    {% if 'jobpost_edit' in can_open %}<a href="{% url 'jobpost_edit' job.pk %}">Edit</a>{% endif %}
+    {% if 'jobpost_requirements' in can_open %}<a href="{% url 'jobpost_requirements' job.pk %}">Requirements ({{ job.requirement_total|default:0 }})</a>{% endif %}
+    {% if 'jobpost_publish' in can_open %}{% include 'jobportal/jobpost_status_buttons.html' with j=job as_btn=True %}{% endif %}
+    {% if 'jobpost_delete' in can_open %}<a href="{% url 'jobpost_delete' job.pk %}">Delete</a>{% endif %}
+  </div>
+  {% endif %}
 </article>

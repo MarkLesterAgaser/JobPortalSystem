@@ -1,0 +1,49 @@
+<aside class="v7-filters-panel" aria-label="Filters">
+  <div class="v7-filters-panel__head">
+    <h2 class="v7-filters-panel__title">Filters</h2>
+    <button type="button" class="v7-filters-panel__reset" data-v7-filter-reset>Reset</button>
+  </div>
+
+  {% if filter_mode == 'jobs' %}
+  <div class="v7-filter-group">
+    <span class="v7-filter-group__label">Working schedule</span>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="full"> Full time</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="part"> Part time</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="internship"> Internship</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="contract"> Contract</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="type" value="temporary"> Temporary</label>
+  </div>
+  <div class="v7-filter-group">
+    <span class="v7-filter-group__label">Employment setup</span>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="location" value="on-site"> On-site</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="location" value="hybrid"> Hybrid</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="location" value="remote"> Remote</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="location" value="flexible"> Flexible</label>
+  </div>
+  {% elif filter_mode == 'applicants' %}
+  <div class="v7-filter-group">
+    <span class="v7-filter-group__label">Application stage</span>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="submitted"> Submitted</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="under_review"> Under review</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="shortlisted"> Shortlisted</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="interview"> Interview</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="hired"> Hired</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="rejected"> Rejected</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="not_selected"> Not selected</label>
+  </div>
+  {% if request.resolver_match.url_name == 'application_list' %}
+  <div class="v7-filter-group">
+    <span class="v7-filter-group__label">Screening score tier</span>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="strong"> Strong Match (80%+)</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="qualified"> Qualified (60-79%)</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="tier" value="review"> Needs Review (&lt;60%)</label>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="v7-filter-group">
+    <span class="v7-filter-group__label">Applicant status</span>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="active"> Active</label>
+    <label class="v7-filter-check"><input type="checkbox" data-filter-group="status" value="inactive"> Inactive</label>
+  </div>
+  {% endif %}
+</aside>
