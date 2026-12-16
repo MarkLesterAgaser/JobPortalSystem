@@ -61,7 +61,7 @@
 
     <div class="job-cards-grid">
       {% for j in jobs %}
-        {% include 'partials/job_card.html' with job=j %}
+        {% include 'partials/job_card.html' with job=j is_manage_job=True is_latest=forloop.first %}
       {% empty %}
       <p class="empty">No job posts match. {% if not has_filters %}Add the first one.{% endif %}</p>
       {% endfor %}

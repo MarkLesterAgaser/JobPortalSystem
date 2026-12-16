@@ -1,5 +1,5 @@
 {# Reusable pastel-header job card for Design v7 #}
-<article class="job-card-v7"
+<article class="job-card-v7{% if is_manage_job and is_latest and job.status == 'draft' %} job-card-v7--new-draft{% endif %}"
          data-v7-filter-item
          data-title="{{ job.title }}"
          data-location="{{ job.location|default:'' }}"
@@ -51,6 +51,18 @@
     </div>
   </div>
 
+  {% if is_manage_job and is_latest and job.status == 'draft' %}
+  <div class="job-card-v7__publish-nudge">
+    <strong>New job post</strong>
+    {% if not job.requirement_total %}
+    <span>Fill in the requirements first, then publish this job post.</span>
+    <a href="{% url 'jobpost_requirements' job.pk %}" data-hint="Add requirements before publishing this job post.">Fill in requirements</a>
+    {% else %}
+    <span>Publish this job post so applicants can see it.</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
   <div class="job-card-v7__footer">
     <div>
       <div class="job-card-v7__salary">
@@ -79,7 +91,11 @@
   <div class="job-card-v7__actions">
     {% if 'jobpost_edit' in can_open %}<a href="{% url 'jobpost_edit' job.pk %}">Edit</a>{% endif %}
     {% if 'jobpost_requirements' in can_open %}<a href="{% url 'jobpost_requirements' job.pk %}">Requirements ({{ job.requirement_total|default:0 }})</a>{% endif %}
-    {% if 'jobpost_publish' in can_open %}{% include 'jobportal/jobpost_status_buttons.html' with j=job as_btn=True %}{% endif %}
+    {% if 'jobpost_publish' in can_open %}
+      {% if not is_manage_job or job.status != 'draft' or job.requirement_total %}
+        {% include 'jobportal/jobpost_status_buttons.html' with j=job as_btn=True %}
+      {% endif %}
+    {% endif %}
     {% if 'jobpost_delete' in can_open %}<a href="{% url 'jobpost_delete' job.pk %}">Delete</a>{% endif %}
   </div>
   {% endif %}

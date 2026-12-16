@@ -586,6 +586,54 @@ body.v7-applicant-employer .v7-filter-check input[type="checkbox"]:checked {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
 }
 
+@keyframes v7-new-job-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 104, 0);
+    border-color: var(--v7-pink-300);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(225, 29, 104, 0.2), 0 0 24px rgba(225, 29, 104, 0.28);
+    border-color: var(--v7-pink-500);
+  }
+}
+
+body.v7-applicant-employer .job-card-v7--new-draft {
+  border-color: var(--v7-pink-500);
+  animation: v7-new-job-glow 1.8s ease-in-out 3;
+}
+
+.job-card-v7__publish-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  margin: 0.75rem 0.85rem 0;
+  padding: 0.65rem 0.75rem;
+  color: #881337;
+  background: var(--v7-pink-50);
+  border: 1px solid var(--v7-border-pink);
+  border-radius: 12px;
+  font-size: 0.8rem;
+}
+
+.job-card-v7__publish-nudge strong {
+  color: var(--v7-pink-600);
+}
+
+.job-card-v7__publish-nudge a {
+  color: var(--v7-pink-600);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.v7-applicant-employer .job-card-v7--new-draft {
+    animation: none;
+    box-shadow: 0 0 0 3px rgba(225, 29, 104, 0.18);
+  }
+}
+
 .job-card-v7__top {
   display: flex;
   flex-direction: column;
